@@ -160,6 +160,16 @@ legend{font-weight:600;font-size:15px;margin-bottom:4px}
 .gd{padding:22px;display:grid;gap:14px}
 .steps{margin:0;padding-left:1.4em;display:grid;gap:10px}
 .steps li::marker{font-weight:700;color:var(--deep)}
+.cele{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:rgba(10,14,40,.45);animation:fade .25s ease-out}
+.cele canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cele .cb{position:relative;background:var(--card);color:var(--ink);border-radius:26px;padding:26px 22px 20px;max-width:340px;text-align:center;box-shadow:0 24px 60px -20px rgba(0,0,0,.6);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.cele .medal{width:84px;height:84px;margin:-62px auto 8px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff3a8,#ffd23f 45%,#e0a800);box-shadow:0 8px 20px -6px rgba(0,0,0,.45),inset 0 -4px 0 rgba(0,0,0,.15)}
+.cele .medal .ic{width:44px;height:44px;color:#7a4b00;stroke-width:3}
+.cele b{display:block;font-size:24px;line-height:1.2;margin-bottom:6px}
+.cele p{margin:0 0 14px;color:var(--mute)}
+.cele .streak{display:inline-block;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);font-weight:700;border-radius:999px;padding:4px 14px;margin-bottom:14px}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{transform:scale(.7);opacity:0}}
+@media(prefers-reduced-motion:reduce){.cele,.cele .cb{animation:none}}
 .err{color:var(--nowt);font-size:14px;font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -261,6 +271,7 @@ legend{font-weight:600;font-size:15px;margin-bottom:4px}
 
 <div id="alarm" class="alarm" role="alertdialog" aria-live="assertive" hidden></div>
 <div id="toast" class="toast" hidden></div>
+<div id="cele" class="cele" hidden role="dialog" aria-modal="true" aria-labelledby="celeT"></div>
 
 <script>
 {
@@ -324,6 +335,7 @@ const noteText=m=>m.note?`<div class="mnote">${esc(m.note)}</div>`:'';
 
 function toggle(k,on){
   const key=dkey(new Date()),L=S.log[key]||(S.log[key]={});
+  const allBefore=allTaken(key);
   const m=S.meds.find(x=>x.id===k.split('@')[0]);
   const amt=parseFloat(m&&m.amt)||1;
   if(on&&!L[k]){L[k]=hm(new Date());if(m&&typeof m.stock==='number')m.stock=Math.max(0,m.stock-amt)}
@@ -332,6 +344,31 @@ function toggle(k,on){
   const cut=new Date();cut.setDate(cut.getDate()-60);const ck=dkey(cut);
   for(const x in S.log)if(x<ck)delete S.log[x];
   save();render();
+  if(on&&!allBefore&&allTaken(key))celebrate();
+}
+
+/* ---------- celebration when every dose of the day is ticked ---------- */
+function allTaken(key){const ds=dosesFor(key);return ds.length>0&&ds.every(d=>d.taken)}
+function streak(){let n=0;const d=new Date();while(n<366&&allTaken(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
+const CHEERS=[['เยี่ยมมาก!','Great job!'],['สุดยอด!','Awesome!'],['เก่งมาก!','Well done!'],['ดูแลตัวเองดีมาก!','Taking great care of yourself!']];
+let celeT;
+function celebrate(){
+  const c=$('#cele'),n=streak(),ch=CHEERS[Math.floor(Math.random()*CHEERS.length)];
+  c.innerHTML=`<canvas aria-hidden="true"></canvas><div class="cb"><div class="medal">${CHK}</div><b id="celeT">${tr(ch[0],ch[1])}</b><p>${tr('กินยาครบทุกมื้อของวันนี้แล้ว','You have taken every dose today')}</p>${n>1?`<div class="streak">${tr(`ครบติดต่อกัน ${n} วัน`,`${n}-day streak`)}</div>`:''}<button class="pri" style="width:100%">${tr('ขอบคุณ','Thanks')}</button></div>`;
+  c.hidden=false;const btn=c.querySelector('button');btn.focus();
+  const close=()=>{c.hidden=true;clearTimeout(celeT)};btn.onclick=close;c.onclick=e=>{if(e.target===c)close()};
+  clearTimeout(celeT);celeT=setTimeout(close,8000);
+  if(soundOn&&ctx){const t0=ctx.currentTime;[523,659,784,1046].forEach((f,i)=>{const g=ctx.createGain(),o=ctx.createOscillator();o.frequency.value=f;g.gain.setValueAtTime(0,t0+i*.12);g.gain.linearRampToValueAtTime(.25,t0+i*.12+.02);g.gain.exponentialRampToValueAtTime(.001,t0+i*.12+.4);o.connect(g).connect(ctx.destination);o.start(t0+i*.12);o.stop(t0+i*.12+.42)})}
+  try{navigator.vibrate&&navigator.vibrate([60,40,60,40,120])}catch(e){}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  // confetti: a few pill-shaped pieces falling for ~3 s
+  const cv=c.querySelector('canvas'),x=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2);
+  const W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr,cols=['#ffd23f','#ff6a4d','#4d7cff','#2fb67c','#b56cf0','#ff9ec4'];
+  const P=[...Array(110)].map(()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.38,vx:(Math.random()-.5)*14*dpr,vy:(-6-Math.random()*12)*dpr,r:Math.random()*6,vr:(Math.random()-.5)*.3,w:(6+Math.random()*6)*dpr,c:cols[Math.random()*cols.length|0]}));
+  const t0=performance.now();
+  (function f(t){if(c.hidden)return;x.clearRect(0,0,W,H);const k=Math.min(1,(t-t0)/3200);
+    for(const p of P){p.vy+=.35*dpr;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=1-k*k;x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.beginPath();x.roundRect(-p.w,-p.w/2.4,p.w*2,p.w/1.2,p.w/2.4);x.fill();x.restore()}
+    if(k<1)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})(t0);
 }
 
 /* ---------- render ---------- */
