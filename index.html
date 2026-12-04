@@ -186,6 +186,15 @@ legend{font-weight:600;font-size:15px;margin-bottom:4px}
 @media print{body>*:not(#printImg){display:none!important}#printImg{display:block!important;width:100%}}
 html.big body{zoom:1.22}
 html.big header.top{flex-direction:column;align-items:stretch;gap:8px}html.big .hbtn{justify-content:start}
+.pbar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.pbar::-webkit-scrollbar{display:none}
+.pbar button{flex:none;border-radius:999px;min-height:44px;padding:0 14px 0 8px;background:var(--card);border:1.5px solid var(--line);font-weight:600;position:relative}
+.pbar button .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700;background:var(--c)}
+.pbar button[aria-pressed=true]{border-color:var(--deep);background:color-mix(in srgb,var(--deep) 10%,var(--card))}
+.pbar button .due{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:var(--now);border:2px solid var(--card)}
+.pbar .padd{padding:0 14px;color:var(--mute);border-style:dashed}
+.pbar .pedit{padding:0;width:44px;color:var(--mute)}
+.who{display:inline-block;background:rgba(255,255,255,.25);border-radius:999px;padding:0 10px;margin-right:6px;font-weight:700}
 .err{color:var(--nowt);font-size:14px;font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -202,6 +211,7 @@ html.big header.top{flex-direction:column;align-items:stretch;gap:8px}html.big .
     </div>
   </header>
 
+  <div class="pbar" id="pbar" aria-label="โปรไฟล์" data-en-aria="Profiles"></div>
   <div class="next" id="next">
     <div class="nhead"><div id="nextText" aria-live="polite"></div><span class="count" id="count"></span></div>
     <div class="tray" id="tray"><div class="fb" id="fb" aria-hidden="true"></div></div>
@@ -292,12 +302,13 @@ html.big header.top{flex-direction:column;align-items:stretch;gap:8px}html.big .
 
 <dialog id="guide">
   <div class="gd">
-    <h2 style="margin:0" data-en="How to use, in 6 steps">วิธีใช้ 6 ขั้นตอน</h2>
+    <h2 style="margin:0" data-en="How to use, in 7 steps">วิธีใช้ 7 ขั้นตอน</h2>
     <ol class="steps">
       <li data-en="Go to “My meds” → “Add medicine”. Enter the name, amount and the times you take it.">ไปที่ “ยาของฉัน” → “เพิ่มยา” ใส่ชื่อยา จำนวน และเวลาที่ต้องกิน</li>
       <li data-en="Tap “Turn on sound” at the top and keep this page open. At each dose time it beeps and shows a banner.">กด “เปิดเสียงเตือน” ด้านบน แล้วเปิดหน้านี้ค้างไว้ เมื่อถึงเวลาจะมีเสียงและแถบเตือน</li>
       <li data-en="After taking a dose, tap the ✓ button or tap the pill in the 3D tray. The lid closes.">กินแล้วกดปุ่มติ๊ก หรือแตะเม็ดยาในตลับ 3D ฝาจะปิดให้</li>
       <li data-en="To be reminded even with the app closed, tap “Add to phone calendar” in “My meds”.">อยากให้เตือนแม้ปิดแอป กด “เพิ่มลงปฏิทินมือถือ” ในหน้า “ยาของฉัน”</li>
+      <li data-en="Caring for parents? Tap “Add person” at the top to give each person their own medicines, history and medals. Alerts show whose medicine it is.">ดูแลยาพ่อแม่: กด “เพิ่มคน” ด้านบน แต่ละคนมีรายการยา ประวัติ และเหรียญของตัวเอง ตอนเตือนจะบอกว่าเป็นยาของใคร</li>
       <li data-en="Install: on Android Chrome tap ⋮ → “Install app”. On iPhone Safari tap Share → “Add to Home Screen”. It then works without internet.">ติดตั้ง: Android (Chrome) กด ⋮ → “ติดตั้งแอป” ส่วน iPhone (Safari) กดปุ่มแชร์ → “เพิ่มไปยังหน้าจอโฮม” แล้วใช้ได้แม้ไม่มีเน็ต</li>
       <li data-en="Let family know: on “Today”, tap “Send today's summary to family on LINE”.">ให้ครอบครัวรู้: ในหน้า “วันนี้” กด “ส่งสรุปวันนี้ให้ครอบครัวทาง LINE”</li>
     </ol>
@@ -307,6 +318,13 @@ html.big header.top{flex-direction:column;align-items:stretch;gap:8px}html.big .
 
 <div id="alarm" class="alarm" role="alertdialog" aria-live="assertive" hidden></div>
 <div id="toast" class="toast" hidden></div>
+<dialog id="pDlg"><div class="gd">
+  <h2 style="margin:0" id="pTitle"></h2>
+  <label><span data-en="Name (e.g. Dad, Mum)">ชื่อ (เช่น พ่อ, แม่)</span><input id="pName" maxlength="20" autocomplete="off"><span class="err" id="pErr" hidden data-en="Enter a name">ใส่ชื่อ</span></label>
+  <fieldset><legend data-en="Colour">สี</legend><div class="colors" id="pCols"></div></fieldset>
+  <div class="row" style="justify-content:space-between"><button class="ghost" id="pDel"><span data-en="Delete profile">ลบโปรไฟล์</span></button>
+  <div class="row"><button class="ghost" id="pNo"><span data-en="Cancel">ยกเลิก</span></button><button class="pri" id="pYes"><span data-en="Save">บันทึก</span></button></div></div>
+</div></dialog>
 <dialog id="rsDlg"><div class="gd"><h2 style="margin:0" data-en="Restore data?">กู้คืนข้อมูล?</h2><p id="rsMsg" style="margin:0"></p><div class="row" style="justify-content:end"><button class="ghost" id="rsNo"><span data-en="Cancel">ยกเลิก</span></button><button class="pri" id="rsYes"><span data-en="Restore">กู้คืน</span></button></div></div></dialog>
 <img id="printImg" alt="">
 <div id="cele" class="cele" hidden role="dialog" aria-modal="true" aria-labelledby="celeT"></div>
@@ -341,24 +359,35 @@ const PIC=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 const mark=(m,cls)=>m.photo&&PIC.test(m.photo)?`<img class="pic" src="${m.photo}" alt="${esc(m.name)}">`:`<span class="dot" style="background:${esc(m.color)}"></span>`;
 const MINUS='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
 const CHEV='<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg>',closedG=new Set();
+const PEN='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>';
 const GRACE=60; // minutes after the scheduled time a dose still counts as "due" rather than missed
 
-let S={meds:[],log:{}};
-try{const c=JSON.parse(localStorage.getItem('medrem')||'null');if(c&&Array.isArray(c.meds))S=c}catch(e){}
+// older versions stored one person's data at the top level; wrap it as the first profile
+function adopt(c){
+  if(c&&Array.isArray(c.profiles)&&c.profiles.length&&c.profiles.every(p=>p&&p.data&&Array.isArray(p.data.meds)))return c;
+  if(c&&Array.isArray(c.meds))return{cur:'p1',profiles:[{id:'p1',name:'',color:'#4d7cff',data:c}]};
+  return null;
+}
+let ALL={cur:'p1',profiles:[{id:'p1',name:'',color:'#4d7cff',data:{meds:[],log:{}}}]},S;
+try{const c=adopt(JSON.parse(localStorage.getItem('medrem')||'null'));if(c)ALL=c}catch(e){}
+const prof=()=>ALL.profiles.find(p=>p.id===ALL.cur)||ALL.profiles[0];
+const pname=p=>p.name||tr('ฉัน','Me');
+const multi=()=>ALL.profiles.length>1;
+S=prof().data;
 let soundOn=false,ctx=null;
 const alerted=new Set(),snooze={};
 
 /* ---------- storage: account db when available, this browser otherwise ---------- */
 function save(){
-  try{localStorage.setItem('medrem',JSON.stringify(S))}catch(e){}
+  try{localStorage.setItem('medrem',JSON.stringify(ALL))}catch(e){}
 }
 function syncNote(t){$('#syncNote').textContent=t}
 syncNote(tr('ข้อมูลเก็บในเครื่องนี้ ใช้ได้แม้ไม่มีอินเทอร์เน็ต','Data is stored on this device and works offline'));
 
 /* ---------- schedule ---------- */
-function dosesFor(key){
+function dosesFor(key,P=S){
   const out=[];
-  for(const m of S.meds)if(!m.since||m.since<=key)for(const t of m.times)out.push({m,t,k:m.id+'@'+t,taken:(S.log[key]||{})[m.id+'@'+t]});
+  for(const m of P.meds)if(!m.since||m.since<=key)for(const t of m.times)out.push({m,t,k:m.id+'@'+t,taken:(P.log[key]||{})[m.id+'@'+t]});
   return out.sort((a,b)=>mins(a.t)-mins(b.t)||a.m.name.localeCompare(b.m.name));
 }
 function status(d,isToday){
@@ -371,30 +400,31 @@ const mealCls=v=>/หลัง|พร้อม/.test(v)?'after':/นอน/.test
 const doseText=m=>esc(m.amt||'1')+' '+esc(uL(m.unit||'เม็ด'))+(m.meal?` <span class="mb ${mealCls(m.meal)}">${esc(mL(m.meal))}</span>`:'');
 const noteText=m=>m.note?`<div class="mnote">${esc(m.note)}</div>`:'';
 
-function toggle(k,on){
-  const key=dkey(new Date()),L=S.log[key]||(S.log[key]={});
-  const allBefore=allTaken(key);
-  const m=S.meds.find(x=>x.id===k.split('@')[0]);
+function toggle(k,on,P=S){
+  const key=dkey(new Date()),L=P.log[key]||(P.log[key]={});
+  const allBefore=allTaken(key,P);
+  const m=P.meds.find(x=>x.id===k.split('@')[0]);
   const amt=parseFloat(m&&m.amt)||1;
   if(on&&!L[k]){L[k]=hm(new Date());if(m&&typeof m.stock==='number')m.stock=Math.max(0,m.stock-amt)}
   else if(!on&&L[k]){delete L[k];if(m&&typeof m.stock==='number')m.stock+=amt}
   // keep ~13 months of history so streaks and medals up to 365 days work
   const cut=new Date();cut.setDate(cut.getDate()-400);const ck=dkey(cut);
-  for(const x in S.log)if(x<ck)delete S.log[x];
+  for(const x in P.log)if(x<ck)delete P.log[x];
   save();render();
-  if(on&&!allBefore&&allTaken(key))celebrate();
+  if(on&&!allBefore&&allTaken(key,P))celebrate(P);
 }
 
 /* ---------- celebration when every dose of the day is ticked ---------- */
-function allTaken(key){const ds=dosesFor(key);return ds.length>0&&ds.every(d=>d.taken)}
-function streak(){let n=0;const d=new Date();if(!allTaken(dkey(d)))d.setDate(d.getDate()-1);while(n<400&&allTaken(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function allTaken(key,P=S){const ds=dosesFor(key,P);return ds.length>0&&ds.every(d=>d.taken)}
+function streak(P=S){let n=0;const d=new Date();if(!allTaken(dkey(d),P))d.setDate(d.getDate()-1);while(n<400&&allTaken(dkey(d),P)){n++;d.setDate(d.getDate()-1)}return n}
 const MILES=[3,7,14,30,60,100,180,365];
 const CHEERS=[['เยี่ยมมาก!','Great job!'],['สุดยอด!','Awesome!'],['เก่งมาก!','Well done!'],['ดูแลตัวเองดีมาก!','Taking great care of yourself!']];
 let celeT;
-function celebrate(){
-  const c=$('#cele'),n=streak(),ch=CHEERS[Math.floor(Math.random()*CHEERS.length)];
-  const mile=MILES.includes(n)&&n>(S.best||0);if(n>(S.best||0)){S.best=n;save()}
-  c.innerHTML=`<canvas aria-hidden="true"></canvas><div class="cb"><div class="medal">${mile?`<span style="font-size:26px;font-weight:700;color:#6b4200">${n}</span>`:CHK}</div><b id="celeT">${mile?tr(`ได้เหรียญ ${n} วัน!`,`${n}-day medal!`):tr(ch[0],ch[1])}</b><p>${tr('กินยาครบทุกมื้อของวันนี้แล้ว','You have taken every dose today')}</p>${n>1?`<div class="streak">${tr(`ครบติดต่อกัน ${n} วัน`,`${n}-day streak`)}</div>`:''}<button class="pri" style="width:100%">${tr('ขอบคุณ','Thanks')}</button></div>`;
+function celebrate(P=S){
+  const c=$('#cele'),n=streak(P),ch=CHEERS[Math.floor(Math.random()*CHEERS.length)];
+  const owner=ALL.profiles.find(p=>p.data===P),who=multi()&&owner?pname(owner):'';
+  const mile=MILES.includes(n)&&n>(P.best||0);if(n>(P.best||0)){P.best=n;save()}
+  c.innerHTML=`<canvas aria-hidden="true"></canvas><div class="cb"><div class="medal">${mile?`<span style="font-size:26px;font-weight:700;color:#6b4200">${n}</span>`:CHK}</div><b id="celeT">${mile?tr(`ได้เหรียญ ${n} วัน!`,`${n}-day medal!`):tr(ch[0],ch[1])}</b><p>${who?tr(`${esc(who)} กินยาครบทุกมื้อของวันนี้แล้ว`,`${esc(who)} has taken every dose today`):tr('กินยาครบทุกมื้อของวันนี้แล้ว','You have taken every dose today')}</p>${n>1?`<div class="streak">${tr(`ครบติดต่อกัน ${n} วัน`,`${n}-day streak`)}</div>`:''}<button class="pri" style="width:100%">${tr('ขอบคุณ','Thanks')}</button></div>`;
   c.hidden=false;const btn=c.querySelector('button');btn.focus();
   const close=()=>{c.hidden=true;clearTimeout(celeT)};btn.onclick=close;c.onclick=e=>{if(e.target===c)close()};
   clearTimeout(celeT);celeT=setTimeout(close,8000);
@@ -404,12 +434,42 @@ function celebrate(){
   // confetti: a few pill-shaped pieces falling for ~3 s
   const cv=c.querySelector('canvas'),x=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2);
   const W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr,cols=['#ffd23f','#ff6a4d','#4d7cff','#2fb67c','#b56cf0','#ff9ec4'];
-  const P=[...Array(110)].map(()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.38,vx:(Math.random()-.5)*14*dpr,vy:(-6-Math.random()*12)*dpr,r:Math.random()*6,vr:(Math.random()-.5)*.3,w:(6+Math.random()*6)*dpr,c:cols[Math.random()*cols.length|0]}));
+  const bits=[...Array(110)].map(()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.38,vx:(Math.random()-.5)*14*dpr,vy:(-6-Math.random()*12)*dpr,r:Math.random()*6,vr:(Math.random()-.5)*.3,w:(6+Math.random()*6)*dpr,c:cols[Math.random()*cols.length|0]}));
   const t0=performance.now();
   (function f(t){if(c.hidden)return;x.clearRect(0,0,W,H);const k=Math.min(1,(t-t0)/3200);
-    for(const p of P){p.vy+=.35*dpr;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=1-k*k;x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.beginPath();x.roundRect(-p.w,-p.w/2.4,p.w*2,p.w/1.2,p.w/2.4);x.fill();x.restore()}
+    for(const p of bits){p.vy+=.35*dpr;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=1-k*k;x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.beginPath();x.roundRect(-p.w,-p.w/2.4,p.w*2,p.w/1.2,p.w/2.4);x.fill();x.restore()}
     if(k<1)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})(t0);
 }
+
+/* ---------- profiles ---------- */
+function renderBar(key){
+  $('#pbar').innerHTML=ALL.profiles.map(p=>{const due=p!==prof()&&dosesFor(key,p.data).some(d=>status(d,true)==='due');
+    return `<button data-prof="${esc(p.id)}" aria-pressed="${p===prof()}" style="--c:${esc(p.color)}"><span class="av" aria-hidden="true">${esc([...pname(p)].find(c=>!/[\u0e40-\u0e44\s]/.test(c))||'?')}</span>${esc(pname(p))}${due?`<span class="due" title="${tr('มียาที่ถึงเวลา','Dose due')}"></span>`:''}</button>`}).join('')
+    +`<button class="pedit" data-act="pedit" aria-label="${tr('แก้ไขโปรไฟล์นี้','Edit this profile')}">${PEN}</button><button class="padd" data-act="padd">${PLUS}${tr('เพิ่มคน','Add person')}</button>`;
+}
+const PCOLS=['#4d7cff','#ff6a4d','#2fb67c','#b56cf0','#e0a800','#ff6fa8'];
+let pEditing=null;
+function openProfile(p){
+  pEditing=p||null;$('#pTitle').textContent=p?tr('แก้ไขโปรไฟล์','Edit profile'):tr('เพิ่มคนที่ดูแล','Add a person');
+  $('#pName').value=p?p.name:'';$('#pErr').hidden=true;$('#pDel').hidden=!p||!multi();
+  const col=p?p.color:PCOLS[ALL.profiles.length%PCOLS.length];
+  $('#pCols').innerHTML=PCOLS.map((c,i)=>`<input type="radio" name="pcol" value="${c}" style="--c:${c}" aria-label="${tr('สี','Colour')} ${i+1}" ${c===col?'checked':''}>`).join('');
+  $('#pDlg').showModal();setTimeout(()=>$('#pName').focus(),50);
+}
+function useProfile(id){ALL.cur=id;S=prof().data;$('#rpName').value=S.patient||(prof().name||'');$('#rpOut').hidden=true;save();render()}
+$('#pNo').onclick=()=>$('#pDlg').close();
+$('#pYes').onclick=()=>{
+  const nm=$('#pName').value.trim();$('#pErr').hidden=!!nm;if(!nm)return;
+  const col=($('#pDlg [name=pcol]:checked')||{}).value||PCOLS[0];
+  if(pEditing){pEditing.name=nm;pEditing.color=col;save();render()}
+  else{const p={id:'p'+Date.now().toString(36),name:nm,color:col,data:{meds:[],log:{}}};ALL.profiles.push(p);useProfile(p.id);location.hash='meds'}
+  $('#pDlg').close();
+};
+$('#pDel').onclick=()=>{
+  const p=pEditing,i=ALL.profiles.indexOf(p);if(i<0||!multi())return;
+  ALL.profiles.splice(i,1);$('#pDlg').close();useProfile(ALL.profiles[0].id);
+  toast(tr('ลบโปรไฟล์ '+pname(p)+' แล้ว','Deleted profile '+pname(p)),()=>{ALL.profiles.splice(i,0,p);useProfile(p.id)});
+};
 
 /* ---------- render ---------- */
 function render(){
@@ -434,7 +494,8 @@ function render(){
   }else txt=`<div class="lab">${tr('วันนี้','Today')}</div><div class="what" style="font-size:22px;margin:6px 0">${done===ds.length?tr('กินยาครบทุกมื้อแล้ว เก่งมาก','All doses taken. Well done!'):tr('ไม่มียาที่ต้องกินอีกวันนี้','No more doses today')}</div><div class="sub">${ds.length-done?tr('มี '+(ds.length-done)+' มื้อที่เลยเวลา ติ๊กได้ด้านล่างถ้ากินแล้ว',(ds.length-done)+' missed; tick below if you took them'):tr('พรุ่งนี้เจอกัน','See you tomorrow')}</div>`;
   $('#next').className='next'+(due[0]?' due':'');
   $('#nextText').innerHTML=txt;$('#nextActs').innerHTML=acts;
-  $('#count').textContent=ds.length?tr(`กินแล้ว ${done}/${ds.length}`,`Taken ${done}/${ds.length}`):'';
+  $('#count').textContent=(multi()?pname(prof())+' · ':'')+(ds.length?tr(`กินแล้ว ${done}/${ds.length}`,`Taken ${done}/${ds.length}`):'');
+  renderBar(key);
   $('#lineBtn').href='https://line.me/R/share?text='+encodeURIComponent(summary(ds,now));
   $('#lineBtn').hidden=!ds.length;
   $('#fb').innerHTML=ds.map(d=>`<span class="${d.taken?'done':''}"><i style="background:${esc(d.m.color)}"></i>${esc(d.t)}</span>`).join('');
@@ -477,7 +538,7 @@ function render(){
 
 /* ---------- LINE summary (share link, no server needed) ---------- */
 function summary(ds,now){
-  const head=tr('สรุปการกินยา ','Medication summary ')+now.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})+tr(' (ถึง ',' (as of ')+hm(now)+')';
+  const head=(multi()||prof().name?pname(prof())+' · ':'')+tr('สรุปการกินยา ','Medication summary ')+now.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})+tr(' (ถึง ',' (as of ')+hm(now)+')';
   const lines=ds.map(d=>{const s=status(d,true);
     return (s==='done'?'✅ ':s==='miss'?'❌ ':s==='due'?'⏰ ':'⏳ ')+d.t+' '+d.m.name+' — '+(s==='done'?tr('กินแล้ว ','taken at ')+d.taken:s==='miss'?tr('ยังไม่ได้กิน','not taken'):s==='due'?tr('ถึงเวลาแล้ว','due now'):tr('ยังไม่ถึงเวลา','later today'))});
   const n=ds.filter(d=>d.taken).length;
@@ -502,12 +563,12 @@ $('#phIn').onchange=async e=>{
   if(!file||!/^image\//.test(file.type)){if(file){err.textContent=tr('ไฟล์นี้ไม่ใช่รูปภาพ','That file is not an image');err.hidden=false}return}
   try{
     const img=await createImageBitmap(file);
-    // shortcut: photos are stored inline as ~160px JPEGs (≈8 KB) so ~25 medicines fit in one 256 KB record; move to per-photo storage if people need more
+    // shortcut: photos are stored inline as ~160px JPEGs (≈8 KB) so ~25 photos (all profiles together) fit in one 256 KB record; move to per-photo storage if people need more
     const k=160/Math.max(img.width,img.height),c=document.createElement('canvas');
     c.width=Math.round(img.width*Math.min(1,k));c.height=Math.round(img.height*Math.min(1,k));
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     const url=c.toDataURL('image/jpeg',.72);
-    if(JSON.stringify(S).length+url.length>230000){err.textContent=tr('พื้นที่เก็บรูปเต็ม ลบรูปของยาตัวอื่นก่อน','Photo storage is full; remove another medicine photo first');err.hidden=false;return}
+    if(JSON.stringify(ALL).length+url.length>230000){err.textContent=tr('พื้นที่เก็บรูปเต็ม ลบรูปของยาตัวอื่นก่อน','Photo storage is full; remove another medicine photo first');err.hidden=false;return}
     fPhoto=url;showPh();
   }catch(x){err.textContent=tr('เปิดรูปนี้ไม่ได้ ลองรูปอื่น','Could not open this photo; try another');err.hidden=false}
 };
@@ -562,7 +623,10 @@ function toast(msg,undo){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-act]');if(!b)return;
   if(b.dataset.k&&b.classList.contains('tick'))toggle(b.dataset.k,b.getAttribute('aria-pressed')!=='true');
-  else if(b.dataset.act==='takeAll'){b.dataset.k.split('|').forEach(k=>toggle(k,true));hideAlarm()}
+  else if(b.dataset.act==='takeAll'){b.dataset.k.split('|').forEach(k=>{const[pid,kk]=k.includes('~')?k.split('~'):[null,k];const p=pid&&ALL.profiles.find(x=>x.id===pid);toggle(kk,true,p?p.data:S)});hideAlarm()}
+  else if(b.dataset.prof){if(b.dataset.prof!==ALL.cur)useProfile(b.dataset.prof)}
+  else if(b.dataset.act==='padd')openProfile();
+  else if(b.dataset.act==='pedit')openProfile(prof());
   else if(b.dataset.act==='add'){e.preventDefault();location.hash='meds';openForm()}
   else if(b.dataset.act==='sample'){
     S.meds=[{id:'s1',name:'Metformin 500 mg',amt:'1',unit:'เม็ด',meal:'หลังอาหาร',times:['08:00','19:00'],color:'#f5f5f5',stock:40},
@@ -601,19 +665,19 @@ function hideAlarm(){$('#alarm').hidden=true;clearInterval(ring);ring=null}
 function check(){
   render();
   const key=dkey(new Date()),n=Date.now();
-  const stage=d=>Math.min(2,Math.floor((nowMin()-mins(d.t))/15)),rep=S.repeat!==false;
-  const ak=d=>key+d.k+'#'+(rep?stage(d):0);
-  const due=dosesFor(key).filter(d=>status(d,true)==='due'&&!alerted.has(ak(d))&&!(snooze[d.k]>n)&&(rep||stage(d)===0||!alerted.has(key+d.k+'#0')));
+  const stage=d=>Math.min(2,Math.floor((nowMin()-mins(d.t))/15)),rep=d=>d.p.data.repeat!==false;
+  const id=d=>d.p.id+'~'+d.k,ak=d=>key+id(d)+'#'+(rep(d)?stage(d):0);
+  const due=ALL.profiles.flatMap(p=>dosesFor(key,p.data).map(d=>({...d,p}))).filter(d=>status(d,true)==='due'&&!alerted.has(ak(d))&&!(snooze[id(d)]>n)&&(rep(d)||stage(d)===0||!alerted.has(key+id(d)+'#0')));
   if(!due.length)return;
   due.forEach(d=>alerted.add(ak(d)));
   const late=nowMin()-mins(due[0].t);
   const a=$('#alarm');
-  a.innerHTML=`<b>${late>=15?tr(`เตือนซ้ำ: ยังไม่ได้ติ๊ก (เลยมา ${late} นาที)`,`Reminder: not ticked yet (${late} min late)`):tr('ถึงเวลากินยา','Time for your medicine')} ${esc(due[0].t)}</b><div>${due.map(d=>`<div class="nm" style="margin-top:8px">${mark(d.m)}<span>${esc(d.m.name)} · ${doseText(d.m)}${d.m.note?'<br><small>'+esc(d.m.note)+'</small>':''}</span></div>`).join('')}</div><div class="row"><button data-act="takeAll" data-k="${esc(due.map(d=>d.k).join('|'))}">${CHK}${tr('กินแล้ว','Taken')}</button><button class="soft" id="snz">${tr('เตือนอีกใน 10 นาที','Remind me in 10 min')}</button></div>`;
+  a.innerHTML=`<b>${late>=15?tr(`เตือนซ้ำ: ยังไม่ได้ติ๊ก (เลยมา ${late} นาที)`,`Reminder: not ticked yet (${late} min late)`):tr('ถึงเวลากินยา','Time for your medicine')} ${esc(due[0].t)}</b><div>${due.map(d=>`<div class="nm" style="margin-top:8px">${mark(d.m)}<span>${multi()?`<span class="who">${esc(pname(d.p))}</span>`:''}${esc(d.m.name)} · ${doseText(d.m)}${d.m.note?'<br><small>'+esc(d.m.note)+'</small>':''}</span></div>`).join('')}</div><div class="row"><button data-act="takeAll" data-k="${esc(due.map(id).join('|'))}">${CHK}${tr('กินแล้ว','Taken')}</button><button class="soft" id="snz">${tr('เตือนอีกใน 10 นาที','Remind me in 10 min')}</button></div>`;
   a.hidden=false;
-  $('#snz').onclick=()=>{due.forEach(d=>{snooze[d.k]=Date.now()+600000;alerted.delete(ak(d))});hideAlarm()};
+  $('#snz').onclick=()=>{due.forEach(d=>{snooze[id(d)]=Date.now()+600000;alerted.delete(ak(d))});hideAlarm()};
   beep();clearInterval(ring);ring=setInterval(beep,20000);setTimeout(()=>{clearInterval(ring)},180000);
   try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){}
-  try{if('Notification' in window&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>r.showNotification(tr('ถึงเวลากินยา','Time for your medicine'),{body:due.map(d=>d.m.name).join(', '),icon:'icon-192.png',tag:'dose',renotify:true,vibrate:[400,200,400]}))}catch(e){}
+  try{if('Notification' in window&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>r.showNotification(tr('ถึงเวลากินยา','Time for your medicine'),{body:due.map(d=>(multi()?pname(d.p)+': ':'')+d.m.name).join(', '),icon:'icon-192.png',tag:'dose',renotify:true,vibrate:[400,200,400]}))}catch(e){}
 }
 
 /* ---------- calendar export ---------- */
@@ -621,12 +685,13 @@ function ics(){
   const t=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,' ');
   const d=new Date(),ymd=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//medrem//TH','CALSCALE:GREGORIAN'];
-  for(const m of S.meds)for(const tm of m.times){
-    L.push('BEGIN:VEVENT','UID:'+m.id+'-'+tm.replace(':','')+'@medrem','DTSTAMP:'+ymd+'T000000Z',
+  for(const P of ALL.profiles)for(const m of P.data.meds)for(const tm of m.times){
+    const nm=(multi()?`(${pname(P)}) `:'')+m.name;
+    L.push('BEGIN:VEVENT','UID:'+P.id+'-'+m.id+'-'+tm.replace(':','')+'@medrem','DTSTAMP:'+ymd+'T000000Z',
       'DTSTART:'+ymd+'T'+tm.replace(':','')+'00','DURATION:PT10M','RRULE:FREQ=DAILY',
-      'SUMMARY:'+t(tr('กินยา ','Take ')+m.name),'DESCRIPTION:'+t((m.amt||'1')+' '+uL(m.unit||'')+(m.meal?' '+mL(m.meal):'')+(m.note?' – '+m.note:'')),
-      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t(tr('กินยา ','Take ')+m.name),'TRIGGER:PT0M','END:VALARM');
-    if(S.repeat!==false)for(const p of ['PT15M','PT30M'])L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t(tr('เตือนซ้ำ: กินยา ','Reminder: take ')+m.name),'TRIGGER:'+p,'END:VALARM');
+      'SUMMARY:'+t(tr('กินยา ','Take ')+nm),'DESCRIPTION:'+t((m.amt||'1')+' '+uL(m.unit||'')+(m.meal?' '+mL(m.meal):'')+(m.note?' – '+m.note:'')),
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t(tr('กินยา ','Take ')+nm),'TRIGGER:PT0M','END:VALARM');
+    if(P.data.repeat!==false)for(const p of ['PT15M','PT30M'])L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t(tr('เตือนซ้ำ: กินยา ','Reminder: take ')+nm),'TRIGGER:'+p,'END:VALARM');
     L.push('END:VEVENT');
   }
   L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n';
@@ -638,7 +703,7 @@ const NODL=()=>tr('หน้านี้ดาวน์โหลดไฟล์�
 const fileErr=e=>e&&e.message==='nodl'?NODL():tr('ไม่ได้บันทึกไฟล์','File not saved');
 $('#icsBtn').onclick=async()=>{
   const note=$('#icsNote');
-  if(!S.meds.length){note.textContent=tr('เพิ่มยาก่อน แล้วค่อยส่งออก','Add a medicine first');return}
+  if(!ALL.profiles.some(p=>p.data.meds.length)){note.textContent=tr('เพิ่มยาก่อน แล้วค่อยส่งออก','Add a medicine first');return}
   try{await saveFile('medication-reminders.ics',new Blob([ics()],{type:'text/calendar'}));
     note.textContent=tr('เปิดไฟล์ที่ดาวน์โหลด แล้วกด “เพิ่มทั้งหมด” ในปฏิทิน ถ้าแก้ไขยาภายหลัง ให้ลบกิจกรรมเดิมแล้วส่งออกใหม่','Open the downloaded file and choose “Add all” in your calendar. If you change medicines later, delete the old events and export again.')}
   catch(e){note.textContent=fileErr(e)}
@@ -647,33 +712,44 @@ $('#repChk').onchange=e=>{S.repeat=e.target.checked;save()};
 
 /* ---------- backup / restore ---------- */
 $('#bkBtn').onclick=async()=>{
-  try{await saveFile(`medrem-backup-${dkey(new Date())}.json`,new Blob([JSON.stringify({app:'medrem',v:1,exported:new Date().toISOString(),data:S})],{type:'application/json'}));
+  try{await saveFile(`medrem-backup-${dkey(new Date())}.json`,new Blob([JSON.stringify({app:'medrem',v:1,exported:new Date().toISOString(),data:ALL,v2:true})],{type:'application/json'}));
     $('#bkNote').textContent=tr('บันทึกไฟล์แล้ว เก็บไฟล์นี้ไว้ในที่ปลอดภัย เช่น Google Drive หรือส่งเข้า LINE ตัวเอง','Saved. Keep the file somewhere safe, e.g. Google Drive or your own LINE chat.')}
   catch(e){$('#bkNote').textContent=fileErr(e)}
 };
 // a backup file is untrusted input: rebuild every field instead of trusting the JSON
-function cleanBackup(o){
-  const HM=/^([01]\d|2[0-3]):[0-5]\d$/,DK=/^\d{4}-\d{2}-\d{2}$/,str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
-  if(!o||o.app!=='medrem'||!o.data||!Array.isArray(o.data.meds))return null;
-  const meds=o.data.meds.filter(m=>m&&typeof m.id==='string'&&/^[\w-]{1,40}$/.test(m.id)&&typeof m.name==='string'&&Array.isArray(m.times)).slice(0,60).map(m=>({
+const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+function cleanData(d){
+  const HM=/^([01]\d|2[0-3]):[0-5]\d$/,DK=/^\d{4}-\d{2}-\d{2}$/;
+  if(!d||!Array.isArray(d.meds))return null;
+  const meds=d.meds.filter(m=>m&&typeof m.id==='string'&&/^[\w-]{1,40}$/.test(m.id)&&typeof m.name==='string'&&Array.isArray(m.times)).slice(0,60).map(m=>({
     id:m.id,name:str(m.name,60),amt:str(m.amt,6)||'1',unit:str(m.unit,12)||'เม็ด',meal:str(m.meal,30),note:str(m.note,80),
     times:[...new Set(m.times.filter(t=>HM.test(t)))].sort(),since:DK.test(m.since)?m.since:undefined,
     color:/^#[0-9a-f]{6}$/i.test(m.color)?m.color:'#ffd23f',photo:typeof m.photo==='string'&&PIC.test(m.photo)?m.photo:null,
     stock:typeof m.stock==='number'&&isFinite(m.stock)?Math.max(0,Math.min(99999,m.stock)):null})).filter(m=>m.name&&m.times.length);
   const log={};
-  for(const[k,v]of Object.entries(o.data.log||{}))if(DK.test(k)&&v&&typeof v==='object'){log[k]={};for(const[dk,tv]of Object.entries(v))if(typeof dk==='string'&&dk.length<60&&HM.test(tv))log[k][dk]=tv}
-  return{meds,log,best:Number.isFinite(o.data.best)?o.data.best:0,repeat:o.data.repeat!==false};
+  for(const[k,v]of Object.entries(d.log||{}))if(DK.test(k)&&v&&typeof v==='object'){log[k]={};for(const[dk,tv]of Object.entries(v))if(typeof dk==='string'&&dk.length<60&&HM.test(tv))log[k][dk]=tv}
+  return{meds,log,best:Number.isFinite(d.best)?d.best:0,repeat:d.repeat!==false,patient:str(d.patient,40)};
+}
+function cleanBackup(o){
+  if(!o||o.app!=='medrem'||!o.data)return null;
+  if(Array.isArray(o.data.profiles)){
+    const profiles=o.data.profiles.slice(0,12).map((p,i)=>p&&typeof p==='object'&&cleanData(p.data)&&{id:typeof p.id==='string'&&/^[\w-]{1,30}$/.test(p.id)?p.id:'p'+i,name:typeof p.name==='string'?p.name.slice(0,20):'',color:/^#[0-9a-f]{6}$/i.test(p.color)?p.color:'#4d7cff',data:cleanData(p.data)}).filter(Boolean);
+    return profiles.length?{all:{cur:profiles[0].id,profiles}}:null;
+  }
+  const d=cleanData(o.data);return d&&{one:d};
 }
 let pending=null;
 $('#rsIn').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';if(!file)return;
   try{pending=cleanBackup(JSON.parse(await file.text()))}catch(x){pending=null}
   if(!pending){$('#bkNote').textContent=tr('ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอปนี้','This is not a backup file from this app');return}
-  $('#rsMsg').textContent=tr(`ข้อมูลในไฟล์มียา ${pending.meds.length} รายการ จะแทนที่ข้อมูลปัจจุบัน (ยา ${S.meds.length} รายการ) ทั้งหมด`,`The file has ${pending.meds.length} medicines. It will replace all current data (${S.meds.length} medicines).`);
+  $('#rsMsg').textContent=pending.all
+    ?tr(`ไฟล์นี้มี ${pending.all.profiles.length} คน (${pending.all.profiles.map(pname).join(', ')}) จะแทนที่ข้อมูลทุกคนในเครื่องนี้`,`The file has ${pending.all.profiles.length} people (${pending.all.profiles.map(pname).join(', ')}). It will replace everyone's data on this device.`)
+    :tr(`ไฟล์นี้มียา ${pending.one.meds.length} รายการ จะแทนที่ข้อมูลของ ${pname(prof())}`,`The file has ${pending.one.meds.length} medicines. It will replace ${pname(prof())}'s data.`);
   $('#rsDlg').showModal();
 };
 $('#rsNo').onclick=()=>{pending=null;$('#rsDlg').close()};
-$('#rsYes').onclick=()=>{if(pending){S=pending;pending=null;save();render();$('#repChk').checked=S.repeat!==false;$('#bkNote').textContent=tr('กู้คืนข้อมูลแล้ว','Data restored')}$('#rsDlg').close()};
+$('#rsYes').onclick=()=>{if(pending){if(pending.all){ALL=pending.all;S=prof().data}else{prof().data=pending.one;S=pending.one}pending=null;save();render();$('#repChk').checked=S.repeat!==false;$('#bkNote').textContent=tr('กู้คืนข้อมูลแล้ว','Data restored')}$('#rsDlg').close()};
 
 /* ---------- report for the doctor (drawn on a canvas -> PNG) ---------- */
 async function drawReport(days,name){
@@ -738,7 +814,7 @@ $('#langBtn').onclick=()=>{lang=lang==='en'?'th':'en';try{localStorage.setItem('
 $('#helpBtn').onclick=()=>$('#guide').showModal();
 $('#gOk').onclick=()=>{$('#guide').close();try{localStorage.setItem('medguide','1')}catch(e){}};
 console.assert(mins('08:30')===510&&dkey(new Date(2026,0,5))==='2026-01-05','helpers');
-applyLang();$('#repChk').checked=S.repeat!==false;if(S.patient)$('#rpName').value=S.patient;show();render();check();
+applyLang();$('#repChk').checked=S.repeat!==false;$('#rpName').value=S.patient||prof().name||'';show();render();check();
 try{if(!localStorage.getItem('medguide'))$('#guide').showModal()}catch(e){}
 setInterval(check,15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
