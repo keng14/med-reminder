@@ -46,6 +46,7 @@ button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .next .sub{font-size:14px;opacity:.9}
 .count{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;white-space:nowrap}
 .tray{position:relative;height:clamp(150px,40vw,190px);margin:6px -8px 0}
+.tray::before{content:"";position:absolute;inset:8% 4% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.16),transparent);pointer-events:none}
 .tray canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 .tray .lbl{position:absolute;transform:translate(-50%,0);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.9;white-space:nowrap;pointer-events:none}
 .fb{position:absolute;inset:0;display:flex;justify-content:space-evenly;align-items:center;gap:6px}
@@ -100,6 +101,7 @@ details>summary:focus-visible{outline:3px solid var(--pill);outline-offset:2px}
 .tick{width:52px;height:52px;border-radius:16px;padding:0;border:2px solid var(--line);background:var(--card);color:var(--ok)}.tick .ic{width:26px;height:26px}
 .tick[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
 li.due .t{color:var(--nowt)}li.due .tick{border-color:var(--now);box-shadow:0 0 0 4px color-mix(in srgb,var(--now) 18%,transparent)}
+li.due{background:color-mix(in srgb,var(--now) 8%,transparent);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:14px}
 li.miss .t{color:var(--mute);text-decoration:line-through}
 li.done .nm{color:var(--mute)}
 /* meds */
@@ -499,7 +501,7 @@ function render(){
   $('#lineBtn').href='https://line.me/R/share?text='+encodeURIComponent(summary(ds,now));
   $('#lineBtn').hidden=!ds.length;
   $('#fb').innerHTML=ds.map(d=>`<span class="${d.taken?'done':''}"><i style="background:${esc(d.m.color)}"></i>${esc(d.t)}</span>`).join('');
-  window.medTray.doses=ds.map(d=>({k:d.k,t:d.t,name:d.m.name,color:/^#[0-9a-f]{6}$/i.test(d.m.color)?d.m.color:'#ffd23f',cap:d.m.unit==='แคปซูล',state:status(d,true)}));
+  window.medTray.pc=prof().color;window.medTray.doses=ds.map(d=>({k:d.k,t:d.t,name:d.m.name,color:/^#[0-9a-f]{6}$/i.test(d.m.color)?d.m.color:'#ffd23f',cap:d.m.unit==='แคปซูล',state:status(d,true)}));
   dispatchEvent(new Event('meddoses'));
 
   // today list
@@ -821,41 +823,67 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 }
 </script>
 <script type="module">
-// 3D pill tray: one compartment per dose today. Lid closed = taken; glowing ring = due now.
+// 3D pill tray: one compartment per dose today. Lid closed = taken; warm glow + ring = due now.
 const box=document.getElementById('tray');
 try{
   const T=await import('./three.module.min.js');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
   R.setPixelRatio(Math.min(devicePixelRatio||1,2));
-  R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+  R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1;
   R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
   box.prepend(R.domElement);R.domElement.setAttribute('aria-hidden','true');
   const scene=new T.Scene();
-  const cam=new T.OrthographicCamera(-1,1,1,-1,.1,50);cam.position.set(0,7,6.2);cam.lookAt(0,0,0);
-  // light: soft sky/ground fill, warm key casting the shadow, cool rim for edges
-  scene.add(new T.HemisphereLight(0xffffff,0x2a3570,1.1));
-  const key=new T.DirectionalLight(0xfff1dc,2.6);key.position.set(-3,8,4);key.castShadow=true;
-  key.shadow.mapSize.set(1024,1024);key.shadow.radius=4;key.shadow.bias=-.0015;key.shadow.normalBias=.02;
+  const cam=new T.OrthographicCamera(-1,1,1,-1,.1,50);
+  // studio reflections: a tiny room of glowing panels baked once into an environment map (no extra files to load)
+  {const env=new T.Scene(),own=[];
+   const add=(g,c,s,p)=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(s),side:T.BackSide}));if(p){m.material.side=T.DoubleSide;m.position.set(...p);m.lookAt(0,0,0)}env.add(m);own.push(m)};
+   add(new T.BoxGeometry(12,12,12),0x262d4a,1);
+   add(new T.PlaneGeometry(6,3),0xfff1dc,7,[-2.5,5,2.5]);  // big softbox, same side as the key light
+   add(new T.PlaneGeometry(2,6),0xc8d6ff,3,[5.5,1.5,-1]);  // cool strip for edge highlights
+   add(new T.PlaneGeometry(9,2),0xffffff,1.4,[0,-1,5.5]);  // low front bounce
+   const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(env,.04).texture;pm.dispose();
+   own.forEach(m=>{m.geometry.dispose();m.material.dispose()})}
+  scene.add(new T.HemisphereLight(0xffffff,0x2a3570,.45));
+  const key=new T.DirectionalLight(0xfff1dc,2.2);key.position.set(-3,8,4);key.castShadow=true;
+  key.shadow.mapSize.set(1024,1024);key.shadow.radius=5;key.shadow.bias=-.0015;key.shadow.normalBias=.02;
   scene.add(key,key.target);
-  const rim=new T.DirectionalLight(0xbcd0ff,1.2);rim.position.set(4,3,-5);scene.add(rim);
-  const ground=new T.Mesh(new T.PlaneGeometry(40,20),new T.ShadowMaterial({opacity:.32}));
+  const rim=new T.DirectionalLight(0xbcd0ff,1);rim.position.set(4,3,-5);scene.add(rim);
+  const glow=new T.PointLight(0xff8a5c,0,2.4,1.6);scene.add(glow); // always present so shaders never recompile
+  const ground=new T.Mesh(new T.PlaneGeometry(40,20),new T.ShadowMaterial({opacity:.4,color:0x060a24}));
   ground.rotation.x=-Math.PI/2;ground.position.y=-.02;ground.receiveShadow=true;scene.add(ground);
+  const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
+  // soft contact shadow under the whole tray, so it sits on the card even where the key shadow falls off
+  const blobA=tex(64,64,(g,w)=>{const r=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);r.addColorStop(0,'#fff');r.addColorStop(.6,'#999');r.addColorStop(.98,'#000');g.fillStyle=r;g.fillRect(0,0,w,w)});blobA.colorSpace=T.NoColorSpace;
+  const blobMat=new T.MeshBasicMaterial({color:0x040820,transparent:true,opacity:.75,depthWrite:false,alphaMap:blobA});
 
   const W=1.05,D=1.25,H=.32,GAP=.14; // compartment width/depth, tray height
-  const trayMat=new T.MeshStandardMaterial({color:0xc7cfe8,roughness:.38,metalness:0});
-  const lidMat=new T.MeshPhysicalMaterial({color:0x5fd39d,roughness:.25,transmission:0,opacity:.85,transparent:true,clearcoat:1});
+  const trayMat=new T.MeshPhysicalMaterial({color:0xf4f2ee,roughness:.45,clearcoat:.35,clearcoatRoughness:.4});
+  const lidMat=new T.MeshPhysicalMaterial({color:0x5fd39d,roughness:.2,opacity:.9,transparent:true,clearcoat:1,clearcoatRoughness:.1});
+  const lidTop=lidMat.clone();lidTop.color.set(0xffffff);
+  lidTop.map=tex(128,150,(g,w,h)=>{g.fillStyle='#5fd39d';g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=15;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(36,h/2+4);g.lineTo(56,h/2+24);g.lineTo(94,h/2-22);g.stroke()});
+  const lidMats=[lidMat,lidMat,lidTop,lidMat,lidMat,lidMat];
   const ringMat=new T.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.9});
-  const capG=new T.CapsuleGeometry(.17,.36,6,16);capG.rotateZ(Math.PI/2);
-  const tabG=new T.CylinderGeometry(.27,.27,.13,32);
+  const shellMat=new T.MeshPhysicalMaterial({color:0xf7f5f0,roughness:.3,clearcoat:.8,clearcoatRoughness:.15});
+  const scoreMat=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.16,depthWrite:false});
+  // capsule half and rounded tablet are lathed profiles (points listed bottom to top so normals face out)
+  const CR=.17,CL=.36,half=[new T.Vector2(CR,0)];for(let i=0;i<=8;i++){const a=i/8*Math.PI/2;half.push(new T.Vector2(CR*Math.cos(a),CL/2+CR*Math.sin(a)))}
+  const halfG=new T.LatheGeometry(half,20);halfG.rotateZ(-Math.PI/2);
+  const tabG=new T.LatheGeometry([[0,-.065],[.22,-.065],[.258,-.052],[.272,-.02],[.272,.02],[.258,.05],[.22,.064],[.12,.072],[0,.074]].map(p=>new T.Vector2(...p)),36);
+  const scoreG=new T.BoxGeometry(.4,.008,.03);
   const ringG=new T.TorusGeometry(.46,.035,8,48);ringG.rotateX(Math.PI/2);
+  const lidG=new T.BoxGeometry(W+.06,.05,D+.06),plane=new T.PlaneGeometry(1,1);
+  const shared=[halfG,tabG,scoreG,ringG,lidG,plane];
+  const grey=new T.Color(0x8a8f9e);
   let group=null,items=[],last='',anim=0,visible=true;
   const rr=(w,h,r)=>{const s=new T.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s};
   const labels=[];
   const labelState=(l,d)=>{l.style.textDecoration=d.state==='miss'?'line-through':'';l.style.opacity=d.state==='done'||d.state==='miss'?.6:1};
+  // missed doses fade toward grey and lose their shine
+  const paint=it=>{const miss=it.d.state==='miss';it.mat.color.copy(it.base);if(miss)it.mat.color.lerp(grey,.45);it.mat.clearcoat=miss?0:.9;it.mat.roughness=miss?.6:.28};
 
   function build(ds){
-    if(group){scene.remove(group);group.traverse(o=>{if(o.geometry&&![capG,tabG,ringG].includes(o.geometry))o.geometry.dispose();if(o.material&&o.material.userData.own)o.material.dispose()})}
+    if(group){scene.remove(group);group.traverse(o=>{if(o.geometry&&!shared.includes(o.geometry))o.geometry.dispose();if(o.material&&o.material.userData&&o.material.userData.own)o.material.dispose()})}
     labels.forEach(l=>l.remove());labels.length=0;items=[];
     group=new T.Group();scene.add(group);
     const empty=!ds.length;if(empty)ds=[0,1,2].map(i=>({k:'',t:'',color:'#ffffff',state:'up',ph:1}));
@@ -863,28 +891,30 @@ try{
     const tw=n*W+(n+1)*GAP,td=D+2*GAP;
     // tray body with one well per dose (holes in an extruded rounded rect)
     const shape=rr(tw,td,.28);
-    ds.forEach((d,i)=>{const x=-tw/2+GAP+W/2+i*(W+GAP);const h=rr(W,D,.22);h.holes=[];
-      const p=new T.Path(h.getPoints(6).map(v=>new T.Vector2(v.x+x,v.y)));shape.holes.push(p)});
+    ds.forEach((d,i)=>{const x=-tw/2+GAP+W/2+i*(W+GAP);shape.holes.push(new T.Path(rr(W,D,.22).getPoints(6).map(v=>new T.Vector2(v.x+x,v.y))))});
     const body=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:H,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:3,curveSegments:8}),trayMat);
     body.rotation.x=-Math.PI/2;body.castShadow=true;body.receiveShadow=true;group.add(body);
-    const floor=new T.Mesh(new T.ExtrudeGeometry(shape.clone().holes.length?rr(tw,td,.28):shape,{depth:.06,bevelEnabled:false}),trayMat);
+    const floor=new T.Mesh(new T.ExtrudeGeometry(rr(tw,td,.28),{depth:.06,bevelEnabled:false}),trayMat);
     floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;group.add(floor);
+    const blob=new T.Mesh(plane,blobMat);blob.rotation.x=-Math.PI/2;blob.scale.set(tw+.7,td+.6,1);blob.position.y=-.015;group.add(blob);
     ds.forEach((d,i)=>{
       const x=-tw/2+GAP+W/2+i*(W+GAP);
-      const m=new T.MeshStandardMaterial({color:new T.Color(d.color),roughness:.28,metalness:0});m.userData.own=true;
-      const pill=new T.Mesh(d.cap?capG:tabG,m);pill.castShadow=true;pill.position.set(x,d.cap?.24:.13,0);
-      if(!d.cap)pill.rotation.z=.12;
-      pill.userData.k=d.k;group.add(pill);if(d.ph)pill.visible=false;
-      const lid=new T.Mesh(new T.BoxGeometry(W+.06,.05,D+.06),lidMat);lid.position.set(x,H+.08,0);lid.castShadow=true;group.add(lid);
+      const mat=new T.MeshPhysicalMaterial({color:new T.Color(d.color),roughness:.28,clearcoat:.9,clearcoatRoughness:.12});mat.userData.own=true;
+      const pill=new T.Group();
+      if(d.cap){const a=new T.Mesh(halfG,mat),b=new T.Mesh(halfG,shellMat);b.scale.x=-1;pill.add(a,b);pill.rotation.y=.25}
+      else{const t=new T.Mesh(tabG,mat),s=new T.Mesh(scoreG,scoreMat);s.position.y=.074;pill.add(t,s);pill.rotation.set(0,.5,.1)}
+      pill.traverse(o=>{o.castShadow=true});
+      const py=d.cap?.06+CR:.13;pill.position.set(x,py,0);group.add(pill);
+      const lid=new T.Mesh(lidG,lidMats);lid.position.set(x,H+.08,0);lid.castShadow=true;group.add(lid);
       const ring=new T.Mesh(ringG,ringMat);ring.position.set(x,.1,0);group.add(ring);
-      const it={d,pill,lid,ring,x,lidT:d.state==='done'?1:0};
-      lid.visible=pill.visible=true;applyLid(it);ring.visible=d.state==='due';
+      const it={d,pill,lid,ring,x,py,mat,base:mat.color.clone(),lidT:d.state==='done'?1:0,e:reduce?1:-i*.12};
+      applyLid(it);ring.visible=d.state==='due';paint(it);
       items.push(it);
       if(d.ph)return;const l=document.createElement('span');l.className='lbl';l.textContent=d.t;labelState(l,d);box.append(l);labels.push(l);
     });
     fit(tw,td);
   }
-  function applyLid(it){const t=it.lidT;if(it.d.ph){it.lid.visible=it.pill.visible=false;return}it.lid.position.y=H+.08+(1-t)*.9;it.lid.material=lidMat;it.lid.visible=t>.02;it.lid.scale.setScalar(.85+.15*t);it.pill.visible=t<.98}
+  function applyLid(it){const t=it.lidT;if(it.d.ph){it.lid.visible=it.pill.visible=false;return}it.lid.position.y=H+.08+(1-t)*.9;it.lid.visible=t>.02;it.lid.scale.setScalar(.85+.15*t);it.pill.visible=t<.98}
   let tw0=0,td0=0;
   function fit(tw=tw0,td=td0){
     tw0=tw;td0=td;
@@ -896,30 +926,34 @@ try{
     Object.assign(cam,{left:-hw,right:hw,top:hh,bottom:-hh});cam.updateProjectionMatrix();
     cam.position.set(0,7,6.2);cam.lookAt(0,0,0);
     const sc=key.shadow.camera;Object.assign(sc,{left:-tw/2-1,right:tw/2+1,top:td,bottom:-td,near:.5,far:20});sc.updateProjectionMatrix();
-    cam.position.y+=0;
-    // nudge view so the tray sits slightly high, leaving room for time labels below
-    cam.position.add(new T.Vector3(0,-.25,-.25).multiplyScalar(0));
     items.forEach((it,i)=>{if(!labels[i])return;const v=new T.Vector3(it.x,0,D/2+GAP+.15).project(cam);labels[i].style.left=((v.x+1)/2*w)+'px';labels[i].style.top=Math.min(h-18,(1-v.y)/2*h+4)+'px'});
     draw();
   }
   function draw(){R.render(scene,cam)}
   let t0=performance.now();
   function loop(now){
-    anim=0;const dt=Math.min(.05,(now-t0)/1000);t0=now;let more=false;
+    anim=0;const dt=Math.min(.05,(now-t0)/1000);t0=now;let more=false,lit=null;const s=now/1000;
     for(const it of items){
       const tgt=it.d.state==='done'?1:0;
       if(Math.abs(it.lidT-tgt)>.001){it.lidT+=(tgt-it.lidT)*Math.min(1,dt*9);if(Math.abs(it.lidT-tgt)<.01)it.lidT=tgt;applyLid(it);more=true}
-      if(it.d.state==='due'&&!reduce){const s=now/1000;it.pill.position.y=(it.d.cap?.24:.13)+.1+Math.sin(s*3)*.07;it.pill.rotation.y=s*1.2;it.ring.material.opacity=.55+.35*Math.sin(s*3);more=true}
+      let y=it.py;
+      if(it.e<1){it.e=Math.min(1,it.e+dt*2.6);const k=Math.max(0,it.e);y+=(1-k)**3*1.3;more=true} // pills drop in one by one
+      if(it.d.state==='due'){lit=it;if(!reduce){y+=.1+Math.sin(s*3)*.07;it.pill.rotation.y=s*1.2;it.ring.material.opacity=.55+.35*Math.sin(s*3);more=true}}
+      it.pill.position.y=y;
     }
+    // warm light breathes inside the compartment that is due now
+    if(lit){glow.position.set(lit.x,.85,.15);glow.intensity=reduce?2.4:2.2+1.1*Math.sin(s*3)}else glow.intensity=0;
     draw();
     if(more&&visible)anim=requestAnimationFrame(loop);
   }
   const kick=()=>{if(!anim&&visible){t0=performance.now();anim=requestAnimationFrame(loop)}};
   function update(){
-    const ds=window.medTray?window.medTray.doses:[];
+    const mt=window.medTray||{},ds=mt.doses||[];
+    // tray picks up a hint of the active person's colour, so switching profiles is visible at a glance
+    trayMat.color.set(0xf4f2ee);if(/^#[0-9a-f]{6}$/i.test(mt.pc||''))trayMat.color.lerp(new T.Color(mt.pc),.14);
     const sig=JSON.stringify(ds.map(d=>[d.k,d.color,d.cap]));
     if(sig!==last){last=sig;build(ds)}
-    else if(ds.length)items.forEach((it,i)=>{it.d=ds[i];it.ring.visible=ds[i].state==='due';labelState(labels[i],ds[i])});
+    else if(ds.length)items.forEach((it,i)=>{it.d=ds[i];it.ring.visible=ds[i].state==='due';paint(it);labelState(labels[i],ds[i])});
     box.classList.add('is3d');kick();
   }
   addEventListener('meddoses',update);
