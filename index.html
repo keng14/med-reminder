@@ -60,7 +60,7 @@ button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .next .acts button.soft{background:rgba(255,255,255,.18);color:#fff}
 /* tabs */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;gap:4px;padding:8px max(12px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
-nav.tabs a{flex:1;max-width:170px;display:grid;justify-items:center;gap:2px;padding:6px 4px;border-radius:14px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;min-height:52px;transition:background-color .2s,color .2s}
+nav.tabs a{flex:1;max-width:140px;display:grid;justify-items:center;gap:2px;padding:6px 4px;border-radius:14px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;min-height:52px;transition:background-color .2s,color .2s}
 nav.tabs a .ic{width:24px;height:24px}
 nav.tabs a[aria-current=page]{color:var(--deep);background:color-mix(in srgb,var(--deep) 12%,transparent)}
 :root[data-theme=dark] nav.tabs a[aria-current=page]{color:#b9c6ff}
@@ -198,6 +198,53 @@ html.big header.top{flex-direction:column;align-items:stretch;gap:8px}html.big .
 .pbar .pedit{padding:0;width:44px;color:var(--mute)}
 .who{display:inline-block;background:rgba(255,255,255,.25);border-radius:999px;padding:0 10px;margin-right:6px;font-weight:700}
 .err{color:var(--nowt);font-size:14px;font-weight:600}
+:root{--c1:light-dark(#3a5fd0,#7290f5);--c2:light-dark(#c9590a,#d9732a)}
+.sos{background:#c9302c;color:#fff;border:0}
+.alert{background:var(--card);border:1.5px solid color-mix(in srgb,var(--now) 45%,var(--line));border-radius:18px;padding:14px 16px;margin:14px 0 4px}
+.alert h3{margin:0 0 6px;font-size:17px;display:flex;gap:8px;align-items:center}
+.alert ul{margin:0 0 10px;padding-left:1.2em}
+.alert .line{margin:8px 0 0}
+.appt{border-color:color-mix(in srgb,var(--deep) 35%,var(--line))}
+.prn li{grid-template-columns:minmax(0,1fr) auto}
+.prn .take{min-width:96px;font-weight:600}
+.prn .warn{grid-column:1/-1;color:var(--nowt);font-size:14px;font-weight:600}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days label{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;font-weight:600;cursor:pointer}
+.days input{position:absolute;opacity:0;width:1px;height:1px}
+.days label:has(input:checked){background:var(--deep);border-color:var(--deep);color:#fff}
+.days label:focus-within{outline:3px solid var(--pill);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.seg button{background:transparent;border:1.5px solid var(--line);min-height:40px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{fill:var(--mute);font:12px Anuphan,system-ui,sans-serif}
+.chart .lbl{fill:var(--ink);font-weight:600}
+.legend{display:flex;gap:14px;font-size:14px;color:var(--mute);margin:2px 0 4px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:4px;margin-right:6px}
+.vt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.vt td,.vt th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+.vt th{color:var(--mute);font-weight:600;font-size:13px}
+.vt button{min-height:36px;padding:0 10px;background:transparent;color:var(--mute)}
+.ap{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ap .dd{grid-row:span 2;text-align:center;background:color-mix(in srgb,var(--deep) 10%,transparent);border-radius:14px;padding:6px 0;font-weight:700;line-height:1.15}
+.ap .dd b{display:block;font-size:24px}
+.ap.past{opacity:.6}
+.ap .row button{min-height:40px}
+dialog.full{width:100vw;max-width:560px;height:100dvh;max-height:100dvh;margin:auto;border-radius:0}
+@media(min-width:600px){dialog.full{height:auto;max-height:92vh;border-radius:22px}}
+.ec{padding:max(16px,env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px}
+.ec .eh{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#c9302c;color:#fff;margin:-16px -18px 0;padding:max(16px,env(safe-area-inset-top)) 18px 16px}
+.ec .eh h2{margin:0;font-size:24px}.ec .eh small{display:block;font-size:15px;opacity:.9}
+.ec .eh button{background:rgba(255,255,255,.2);color:#fff}
+.ec .box{border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.ec .box b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.ec .alg{border:2px solid #c9302c;background:color-mix(in srgb,#c9302c 8%,var(--card))}
+.ec .alg div{font-size:20px;font-weight:700;color:light-dark(#a3221e,#ff8f86)}
+.ec .call{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:8px 16px;border-radius:14px;background:var(--ok);color:#fff;text-decoration:none;font-weight:700;font-size:18px}
+.ec .call.red{background:#c9302c}
+.ec ul{margin:4px 0 0;padding-left:1.2em}
+.ec .ed{display:grid;gap:12px}
+textarea{font:inherit;font-size:16px;min-height:72px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink);width:100%;resize:vertical}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -209,6 +256,7 @@ html.big header.top{flex-direction:column;align-items:stretch;gap:8px}html.big .
       <button class="ghost" id="soundBtn" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20.5a2 2 0 004 0"/></svg><span>เปิดเสียงเตือน</span></button>
       <button class="ghost sq" id="langBtn" aria-label="Switch to English">EN</button>
       <button class="ghost sq" id="bigBtn" aria-pressed="false" aria-label="ตัวอักษรใหญ่" data-en-aria="Large text"><span aria-hidden="true" style="font-size:13px">A</span><span aria-hidden="true" style="font-size:20px;font-weight:700">A</span></button>
+      <button class="sos sq" id="sosBtn" aria-label="ข้อมูลฉุกเฉิน" data-en-aria="Emergency info"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg></button>
       <button class="ghost sq" id="helpBtn" aria-label="วิธีใช้" data-en-aria="How to use"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.2M12 17h.01"/></svg></button>
     </div>
   </header>
@@ -223,11 +271,15 @@ html.big header.top{flex-direction:column;align-items:stretch;gap:8px}html.big .
   <nav class="tabs" aria-label="เมนูหลัก" data-en-aria="Main menu">
     <a href="#today" data-v="today"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span data-en="Today">วันนี้</span></a>
     <a href="#meds" data-v="meds"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.3 8.2l5.4 7.6"/></svg><span data-en="My meds">ยาของฉัน</span></a>
+    <a href="#health" data-v="health"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.3 4.3 4.3 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/></svg><span data-en="Health">สุขภาพ</span></a>
     <a href="#history" data-v="history"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M10 19V6M15 19v-5M20 19V9"/></svg><span data-en="History">ประวัติ</span></a>
   </nav>
 
   <section id="v-today">
+    <div id="apptSoon"></div>
+    <div id="refill"></div>
     <div id="day"></div>
+    <div id="prn"></div>
     <a class="line" id="lineBtn" href="https://line.me/R/share" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C7 4 3 7.2 3 11.2c0 3.5 3.1 6.5 7.4 7.1l-.4 2.4c0 .3.3.5.6.3l3.4-2.6c3.8-.8 7-3.6 7-7.2C21 7.2 17 4 12 4z"/></svg><span data-en="Send today's summary to family on LINE">ส่งสรุปวันนี้ให้ครอบครัวทาง LINE</span></a>
     <p class="note" data-en="Opens LINE so you can pick a family chat or group and press send.">กดแล้วจะเปิด LINE ให้เลือกแชตหรือกลุ่มครอบครัว แล้วกดส่ง</p>
     <p class="note" id="syncNote"></p>
@@ -239,7 +291,7 @@ html.big header.top{flex-direction:column;align-items:stretch;gap:8px}html.big .
     </details>
     <details class="sec" open><summary><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><h2 data-en="Reminders">การแจ้งเตือน</h2></summary>
     <div class="card">
-      <p style="margin-top:0" data-en="While this page is open, the app beeps, vibrates (Android) and shows a banner at each dose time. Tap “Turn on sound” at the top once first.">ขณะเปิดหน้านี้ไว้ แอปจะส่งเสียง สั่น (Android) และขึ้นแถบเตือนเมื่อถึงเวลา กด “เปิดเสียงเตือน” ด้านบนหนึ่งครั้งก่อน</p>
+      <p style="margin-top:0" data-en="While this page is open, the app beeps, vibrates (Android) and shows a banner at each dose time. Tap “Sound alerts” at the top once first.">ขณะเปิดหน้านี้ไว้ แอปจะส่งเสียง สั่น (Android) และขึ้นแถบเตือนเมื่อถึงเวลา กด “เปิดเสียงเตือน” ด้านบนหนึ่งครั้งก่อน</p>
       <p data-en="When the page is closed or the screen is locked, a web page can't alert you. Add your doses to your phone's calendar: it reminds you every day even with the app closed.">เมื่อปิดหน้านี้หรือล็อกจอ เว็บแจ้งเตือนไม่ได้ ให้เพิ่มเวลากินยาลงปฏิทินในมือถือ ปฏิทินจะเตือนทุกวันแม้ไม่ได้เปิดแอป</p>
       <label class="chk"><input type="checkbox" id="repChk" checked><span data-en="Remind again 15 and 30 minutes later if not ticked">เตือนซ้ำหลัง 15 และ 30 นาที ถ้ายังไม่ติ๊ก</span></label>
       <div class="row"><button class="pri" id="icsBtn"><span data-en="Add to phone calendar (.ics)">เพิ่มลงปฏิทินมือถือ (.ics)</span></button><button class="ghost" id="testBtn"><span data-en="Test sound">ทดสอบเสียง</span></button></div>
@@ -254,6 +306,16 @@ html.big header.top{flex-direction:column;align-items:stretch;gap:8px}html.big .
       <p class="note" id="bkNote"></p>
     </div>
     </details>
+  </section>
+
+  <section id="v-health" hidden>
+    <button class="sos" id="sosBig" style="width:100%;margin-top:14px;min-height:52px;font-weight:700"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span data-en="Emergency card">การ์ดฉุกเฉิน: ยา แพ้ยา เบอร์ติดต่อ</span></button>
+    <details class="sec" open><summary><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><h2 data-en="Doctor appointments">นัดหมอ</h2><button class="pri" id="apAdd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-en="Add">เพิ่มนัด</span></button></summary>
+    <div id="appts"></div></details>
+    <details class="sec" open><summary><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><h2 data-en="Health readings">ค่าสุขภาพ</h2><button class="pri" id="vAdd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-en="Record">บันทึกค่า</span></button></summary>
+    <div class="seg" id="vSeg" role="group" aria-label="ค่าที่แสดง" data-en-aria="Reading to show"><button data-vm="bp" aria-pressed="true" data-en="Blood pressure">ความดัน</button><button data-vm="glu" aria-pressed="false" data-en="Blood sugar">น้ำตาล</button><button data-vm="wt" aria-pressed="false" data-en="Weight">น้ำหนัก</button></div>
+    <div id="vChart"></div>
+    <div id="vList"></div></details>
   </section>
 
   <section id="v-history" hidden>
@@ -284,8 +346,19 @@ html.big header.top{flex-direction:column;align-items:stretch;gap:8px}html.big .
       <label><span data-en="Unit">หน่วย</span><select name="unit"><option value="เม็ด" data-en="tablet">เม็ด</option><option value="แคปซูล" data-en="capsule">แคปซูล</option><option value="ช้อนชา" data-en="tsp">ช้อนชา</option><option value="มล." data-en="ml">มล.</option><option value="หยด" data-en="drop">หยด</option><option value="ซอง" data-en="sachet">ซอง</option><option value="ครั้ง" data-en="dose">ครั้ง</option></select></label>
     </div>
     <label><span data-en="How to take">วิธีกิน</span><select name="meal"><option value="" data-en="Not specified">ไม่ระบุ</option><option value="ก่อนอาหาร 30 นาที" data-en="30 min before meals">ก่อนอาหาร 30 นาที</option><option value="ก่อนอาหาร" data-en="before meals">ก่อนอาหาร</option><option value="หลังอาหารทันที" data-en="right after meals">หลังอาหารทันที</option><option value="หลังอาหาร" data-en="after meals">หลังอาหาร</option><option value="หลังอาหาร 15-30 นาที" data-en="15–30 min after meals">หลังอาหาร 15-30 นาที</option><option value="พร้อมอาหาร" data-en="with meals">พร้อมอาหาร</option><option value="ก่อนนอน" data-en="at bedtime">ก่อนนอน</option><option value="ตอนท้องว่าง" data-en="on an empty stomach">ตอนท้องว่าง</option></select></label>
+    <label><span data-en="When to take it">กินแบบไหน</span><select name="kind" id="fKind"><option value="sched" data-en="At set times">ตามเวลา</option><option value="prn" data-en="Only when needed (e.g. pain relief)">เมื่อมีอาการ (เช่น ยาแก้ปวด)</option></select></label>
+    <div id="fSched" style="display:grid;gap:14px">
+    <label><span data-en="Which days">วันไหนบ้าง</span><select name="rep" id="fRep"><option value="" data-en="Every day">ทุกวัน</option><option value="alt" data-en="Every other day (from today)">วันเว้นวัน (เริ่มวันนี้)</option><option value="days" data-en="Chosen days of the week">เลือกวันในสัปดาห์</option></select></label>
+    <div class="days" id="fDays" hidden role="group" aria-label="วันในสัปดาห์" data-en-aria="Days of the week"></div>
     <fieldset><legend data-en="Times to take it">เวลาที่ต้องกิน</legend><div id="tList" style="display:grid;gap:8px"></div>
       <p class="err" id="tErr" hidden data-en="Add at least one time">ใส่อย่างน้อยหนึ่งเวลา</p><button type="button" class="ghost" id="tAdd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-en="Add a time">เพิ่มเวลา</span></button></fieldset>
+    <label><span data-en="Last day (optional, for short courses such as antibiotics)">วันสุดท้ายที่กิน (ไม่บังคับ สำหรับยาช่วงสั้น เช่น ยาฆ่าเชื้อ)</span><input type="date" name="until" id="fUntil"></label>
+    <div class="row" id="fCourse"><button type="button" class="ghost" data-course="5" data-en="5 days">5 วัน</button><button type="button" class="ghost" data-course="7" data-en="7 days">7 วัน</button><button type="button" class="ghost" data-course="14" data-en="14 days">14 วัน</button><button type="button" class="ghost" data-course="0" data-en="No end">ไม่มีกำหนด</button></div>
+    </div>
+    <div id="fPrn" hidden style="display:grid;gap:14px">
+    <div class="two"><label><span data-en="At least (hours apart)">ห่างกันอย่างน้อย (ชม.)</span><input name="gap" inputmode="decimal" maxlength="4" placeholder="4"></label><label><span data-en="No more than (times a day)">ไม่เกินวันละ (ครั้ง)</span><input name="maxd" inputmode="numeric" maxlength="2" placeholder="4"></label></div>
+    <p class="note" style="margin:0" data-en="Use the numbers on the label or from your doctor. The app warns if you take it too soon or too often.">ใส่ตามฉลากยาหรือที่แพทย์สั่ง แอปจะเตือนถ้ากินถี่หรือบ่อยเกินไป</p>
+    </div>
     <details class="more" id="more"><summary><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><span data-en="More details: note, pills left, photo, colour">รายละเอียดเพิ่มเติม: หมายเหตุ ยาคงเหลือ รูป สี</span></summary><div>
     <label><span data-en="Note (optional)">หมายเหตุ (ไม่บังคับ)</span><input name="note" maxlength="80" placeholder="เช่น ห้ามกินพร้อมนม, เคี้ยวก่อนกลืน" data-en-ph="e.g. not with milk, chew before swallowing" autocomplete="off"></label>
     <label><span data-en="Pills left (optional)">ยาคงเหลือ (ไม่บังคับ)</span><input name="stock" inputmode="numeric" placeholder="เช่น 30" data-en-ph="e.g. 30" maxlength="5"></label>
@@ -302,12 +375,33 @@ html.big header.top{flex-direction:column;align-items:stretch;gap:8px}html.big .
   </form>
 </dialog>
 
+<dialog id="vDlg"><div class="gd">
+  <h2 style="margin:0" data-en="Record health readings">บันทึกค่าสุขภาพ</h2>
+  <p class="note" style="margin:0" data-en="Fill in only what you measured.">ใส่เฉพาะค่าที่วัด</p>
+  <label><span data-en="Date">วันที่</span><input type="date" id="vDate"></label>
+  <div class="two"><label><span data-en="BP upper (mmHg)">ความดันตัวบน</span><input id="vSys" inputmode="numeric" maxlength="3" placeholder="120"></label><label><span data-en="BP lower (mmHg)">ความดันตัวล่าง</span><input id="vDia" inputmode="numeric" maxlength="3" placeholder="80"></label></div>
+  <div class="two"><label><span data-en="Pulse (/min)">ชีพจร (ครั้ง/นาที)</span><input id="vPul" inputmode="numeric" maxlength="3"></label><label><span data-en="Blood sugar (mg/dL)">น้ำตาล (mg/dL)</span><input id="vGlu" inputmode="numeric" maxlength="3"></label></div>
+  <label><span data-en="Weight (kg)">น้ำหนัก (กก.)</span><input id="vWt" inputmode="decimal" maxlength="5"></label>
+  <p class="err" id="vErr" hidden></p>
+  <div class="row" style="justify-content:end"><button class="ghost" id="vNo"><span data-en="Cancel">ยกเลิก</span></button><button class="pri" id="vYes"><span data-en="Save">บันทึก</span></button></div>
+</div></dialog>
+<dialog id="aDlg"><div class="gd">
+  <h2 style="margin:0" id="aTitle"></h2>
+  <label><span data-en="Date">วันที่</span><input type="date" id="aDate"><span class="err" id="aErr" hidden data-en="Choose a date">เลือกวันที่</span></label>
+  <fieldset><legend data-en="Time">เวลา</legend><div class="trow" id="aTime"></div></fieldset>
+  <label><span data-en="Hospital / clinic / doctor">โรงพยาบาล / คลินิก / แพทย์</span><input id="aWhere" maxlength="60" autocomplete="off"></label>
+  <label><span data-en="Note (e.g. fast 8 hours, bring results)">หมายเหตุ (เช่น งดอาหาร 8 ชม., เอาผลตรวจไปด้วย)</span><input id="aNote" maxlength="100" autocomplete="off"></label>
+  <p class="note" style="margin:0" data-en="While the app is open it reminds you the day before and 2 hours before. Add it to your calendar to be reminded with the app closed.">ขณะเปิดแอป จะเตือนล่วงหน้า 1 วัน และ 2 ชั่วโมงก่อนนัด เพิ่มลงปฏิทินเพื่อให้เตือนแม้ปิดแอป</p>
+  <div class="row" style="justify-content:space-between"><button class="ghost" id="aDel"><span data-en="Delete">ลบนัด</span></button>
+  <div class="row"><button class="ghost" id="aNo"><span data-en="Cancel">ยกเลิก</span></button><button class="pri" id="aYes"><span data-en="Save">บันทึก</span></button></div></div>
+</div></dialog>
+<dialog id="eDlg" class="full"><div class="ec" id="eBody"></div></dialog>
 <dialog id="guide">
   <div class="gd">
     <h2 style="margin:0" data-en="How to use, in 7 steps">วิธีใช้ 7 ขั้นตอน</h2>
     <ol class="steps">
       <li data-en="Go to “My meds” → “Add medicine”. Enter the name, amount and the times you take it.">ไปที่ “ยาของฉัน” → “เพิ่มยา” ใส่ชื่อยา จำนวน และเวลาที่ต้องกิน</li>
-      <li data-en="Tap “Turn on sound” at the top and keep this page open. At each dose time it beeps and shows a banner.">กด “เปิดเสียงเตือน” ด้านบน แล้วเปิดหน้านี้ค้างไว้ เมื่อถึงเวลาจะมีเสียงและแถบเตือน</li>
+      <li data-en="Tap “Sound alerts” at the top and keep this page open. At each dose time it beeps and shows a banner.">กด “เปิดเสียงเตือน” ด้านบน แล้วเปิดหน้านี้ค้างไว้ เมื่อถึงเวลาจะมีเสียงและแถบเตือน</li>
       <li data-en="After taking a dose, tap the ✓ button or tap the pill in the 3D tray. The lid closes.">กินแล้วกดปุ่มติ๊ก หรือแตะเม็ดยาในตลับ 3D ฝาจะปิดให้</li>
       <li data-en="To be reminded even with the app closed, tap “Add to phone calendar” in “My meds”.">อยากให้เตือนแม้ปิดแอป กด “เพิ่มลงปฏิทินมือถือ” ในหน้า “ยาของฉัน”</li>
       <li data-en="Caring for parents? Tap “Add person” at the top to give each person their own medicines, history and medals. Alerts show whose medicine it is.">ดูแลยาพ่อแม่: กด “เพิ่มคน” ด้านบน แต่ละคนมีรายการยา ประวัติ และเหรียญของตัวเอง ตอนเตือนจะบอกว่าเป็นยาของใคร</li>
@@ -355,7 +449,7 @@ function applyLang(){
   for(const el of document.querySelectorAll('[data-en-ph]')){if(el.dataset.thPh==null)el.dataset.thPh=el.placeholder;el.placeholder=lang==='en'?el.dataset.enPh:el.dataset.thPh}
   for(const el of document.querySelectorAll('[data-en-aria]')){if(el.dataset.thAria==null)el.dataset.thAria=el.getAttribute('aria-label');el.setAttribute('aria-label',lang==='en'?el.dataset.enAria:el.dataset.thAria)}
   $('#langBtn').textContent=lang==='en'?'ไทย':'EN';$('#langBtn').setAttribute('aria-label',lang==='en'?'เปลี่ยนเป็นภาษาไทย':'Switch to English');
-  $('#soundBtn span').textContent=soundOn?tr('เสียงเตือน: เปิด','Sound: on'):tr('เปิดเสียงเตือน','Turn on sound');
+  $('#soundBtn span').textContent=soundOn?tr('เสียงเตือน: เปิด','Sound: on'):tr('เปิดเสียงเตือน','Sound alerts');
 }
 const PIC=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 const mark=(m,cls)=>m.photo&&PIC.test(m.photo)?`<img class="pic" src="${m.photo}" alt="${esc(m.name)}">`:`<span class="dot" style="background:${esc(m.color)}"></span>`;
@@ -387,9 +481,28 @@ function syncNote(t){$('#syncNote').textContent=t}
 syncNote(tr('ข้อมูลเก็บในเครื่องนี้ ใช้ได้แม้ไม่มีอินเทอร์เน็ต','Data is stored on this device and works offline'));
 
 /* ---------- schedule ---------- */
+const dayN=k=>{const[y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const wdOf=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).getDay()};
+const addDays=(k,n)=>{const[y,m,d]=k.split('-').map(Number);return dkey(new Date(y,m-1,d+n))};
+const WD=()=>lang==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['อา','จ','อ','พ','พฤ','ศ','ส'];
+// is this medicine scheduled on that day? (as-needed medicines never are)
+function onDay(m,key){
+  if(m.prn||(m.since&&key<m.since)||(m.until&&key>m.until))return false;
+  if(m.rep==='alt')return (dayN(key)-dayN(m.from||m.since||key))%2===0;
+  if(m.rep==='days')return Array.isArray(m.days)&&m.days.includes(wdOf(key));
+  return true;
+}
+const ended=m=>!!m.until&&m.until<dkey(new Date());
+const perDay=m=>m.prn?0:(parseFloat(m.amt)||1)*m.times.length*(m.rep==='alt'?.5:m.rep==='days'?(m.days||[]).length/7:1);
+// whole days of medicine left, or null when not tracked / not needed
+function daysLeft(m){const r=perDay(m);return typeof m.stock==='number'&&r>0&&!ended(m)?Math.floor(m.stock/r):null}
+function needsRefill(m){const d=daysLeft(m);if(d==null)return false;const need=m.until?dayN(m.until)-dayN(dkey(new Date()))+1:Infinity;return d<7&&d<need}
+const schedText=m=>m.prn?tr('เมื่อมีอาการ','when needed')+(m.gap?tr(` · ห่าง ≥${m.gap} ชม.`,` · ≥${m.gap} h apart`):'')+(m.maxd?tr(` · ไม่เกินวันละ ${m.maxd} ครั้ง`,` · max ${m.maxd}/day`):'')
+  :[m.rep==='alt'?tr('วันเว้นวัน','every other day'):m.rep==='days'?(m.days||[]).map(i=>WD()[i]).join(' '):'',m.until?(ended(m)?tr('ครบคอร์สแล้ว','course finished'):tr('ถึง ','until ')+fmtD(m.until)):''].filter(Boolean).join(' · ');
+const fmtD=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(LOC(),{day:'numeric',month:'short'})};
 function dosesFor(key,P=S){
   const out=[];
-  for(const m of P.meds)if(!m.since||m.since<=key)for(const t of m.times)out.push({m,t,k:m.id+'@'+t,taken:(P.log[key]||{})[m.id+'@'+t]});
+  for(const m of P.meds)if(onDay(m,key))for(const t of m.times)out.push({m,t,k:m.id+'@'+t,taken:(P.log[key]||{})[m.id+'@'+t]});
   return out.sort((a,b)=>mins(a.t)-mins(b.t)||a.m.name.localeCompare(b.m.name));
 }
 function status(d,isToday){
@@ -485,8 +598,8 @@ function render(){
   const up=ds.find(d=>status(d,true)==='up');
   const pick=due[0]||up;
   let txt,acts='';
-  if(!S.meds.length){txt=`<div class="lab">${tr('ยังไม่มีรายการยา','No medicines yet')}</div><div class="what" style="font-size:22px;margin:6px 0">${tr('เพิ่มยาและเวลากิน แล้วแอปจะเตือนให้','Add your medicines and times, and the app will remind you')}</div>`;
-    acts=`<button data-act="add">${PLUS}${tr('เพิ่มยาตัวแรก','Add your first medicine')}</button><button class="soft" data-act="sample">${tr('ลองด้วยตัวอย่าง','Try with samples')}</button>`}
+  if(!S.meds.length||!ds.length){txt=S.meds.length?`<div class="lab">${tr('วันนี้','Today')}</div><div class="what" style="font-size:22px;margin:6px 0">${tr('วันนี้ไม่มียาที่ต้องกินตามเวลา','No scheduled doses today')}</div>`:`<div class="lab">${tr('ยังไม่มีรายการยา','No medicines yet')}</div><div class="what" style="font-size:22px;margin:6px 0">${tr('เพิ่มยาและเวลากิน แล้วแอปจะเตือนให้','Add your medicines and times, and the app will remind you')}</div>`;
+    if(!S.meds.length)acts=`<button data-act="add">${PLUS}${tr('เพิ่มยาตัวแรก','Add your first medicine')}</button><button class="soft" data-act="sample">${tr('ลองด้วยตัวอย่าง','Try with samples')}</button>`}
   else if(pick){
     const isDue=!!due[0];const left=mins(pick.t)-nowMin();
     const when=isDue?tr('ถึงเวลากินยาแล้ว','Time to take your medicine'):left<60?tr(`อีก ${left} นาที`,`In ${left} min`):tr(`อีก ${Math.floor(left/60)} ชม. ${left%60} นาที`,`In ${Math.floor(left/60)} h ${left%60} min`);
@@ -510,15 +623,16 @@ function render(){
   const PARTS=[['am',0,tr('เช้า','Morning')],['noon',660,tr('กลางวัน','Midday')],['pm',900,tr('เย็น','Evening')],['night',1140,tr('ก่อนนอน','Night')]];
   $('#day').innerHTML=ds.length?PARTS.map(([id,from,name],i)=>{const g=ds.filter(d=>mins(d.t)>=from&&(i===3||mins(d.t)<PARTS[i+1][1]));if(!g.length)return'';
     return `<details class="grp" data-g="${id}"${closedG.has(id)?'':' open'}><summary>${CHEV}<h3>${name}</h3><span class="gc">${g.filter(d=>d.taken).length}/${g.length}</span></summary><ul class="day">${g.map(row).join('')}</ul></details>`}).join('')
-    :`<p class="note">${tr('ยังไม่มียาในรายการ ไปที่แท็บ “ยาของฉัน” เพื่อเพิ่ม','No medicines yet. Go to “My meds” to add one.')}</p>`;
+    :`<p class="note">${S.meds.length?tr('วันนี้ไม่มียาที่ต้องกินตามเวลา','No scheduled doses today'):tr('ยังไม่มียาในรายการ ไปที่แท็บ “ยาของฉัน” เพื่อเพิ่ม','No medicines yet. Go to “My meds” to add one.')}</p>`;
+  renderRefill();renderPrn();renderAppts();renderVitals();
 
   // meds list
   $('#meds').innerHTML=S.meds.length?S.meds.map(m=>{
-    const low=typeof m.stock==='number'&&m.stock<=(parseFloat(m.amt)||1)*m.times.length*3;
+    const low=needsRefill(m),dl=daysLeft(m),sc=schedText(m);
     const stk=typeof m.stock==='number'
-      ?`<div class="stk"><button data-stk="${esc(m.id)}" data-d="-1" aria-label="${tr('ลดยาคงเหลือ 1','Decrease by 1')}">${MINUS}</button><output class="${low?'low':''}">${tr('เหลือ','Left:')} ${esc(m.stock)} ${esc(uL(m.unit))}</output><button data-stk="${esc(m.id)}" data-d="1" aria-label="${tr('เพิ่มยาคงเหลือ 1','Increase by 1')}">${PLUS}</button><button data-stk="${esc(m.id)}" data-d="10">+10</button>${low?`<span class="low">${tr('ใกล้หมด','Running low')}</span>`:''}</div>`
+      ?`<div class="stk"><button data-stk="${esc(m.id)}" data-d="-1" aria-label="${tr('ลดยาคงเหลือ 1','Decrease by 1')}">${MINUS}</button><output class="${low?'low':''}">${tr('เหลือ','Left:')} ${esc(m.stock)} ${esc(uL(m.unit))}${dl!=null?tr(` (~${dl} วัน)`,` (~${dl} days)`):''}</output><button data-stk="${esc(m.id)}" data-d="1" aria-label="${tr('เพิ่มยาคงเหลือ 1','Increase by 1')}">${PLUS}</button><button data-stk="${esc(m.id)}" data-d="10">+10</button>${low?`<span class="low">${tr('ใกล้หมด','Running low')}</span>`:''}</div>`
       :`<div class="stk"><button data-stk="${esc(m.id)}" data-d="0">${PLUS}${tr('นับยาคงเหลือ','Track pills left')}</button></div>`;
-    return `<div class="med"><div><div class="nm">${mark(m)}${esc(m.name)}</div><div class="note">${doseText(m)}</div>${noteText(m)}</div><button class="ghost" data-edit="${esc(m.id)}">${tr('แก้ไข','Edit')}</button><div class="times" style="grid-column:1/-1">${m.times.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>${stk}</div>`}).join('')
+    return `<div class="med"><div><div class="nm">${mark(m)}${esc(m.name)}</div><div class="note">${doseText(m)}</div>${sc?`<div class="note">${esc(sc)}</div>`:''}${noteText(m)}</div><button class="ghost" data-edit="${esc(m.id)}">${tr('แก้ไข','Edit')}</button><div class="times" style="grid-column:1/-1">${m.times.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>${stk}</div>`}).join('')
     :`<div class="empty"><p>${tr('ยังไม่มีรายการยา','No medicines yet')}</p><button class="pri" data-act="add">${PLUS}${tr('เพิ่มยาตัวแรก','Add your first medicine')}</button></div>`;
 
   // history
@@ -538,6 +652,168 @@ function render(){
   $('#missWrap').hidden=!miss.length;$('#missList').innerHTML=miss.length?'<ul class="day">'+miss.slice(-12).reverse().map(({d,x})=>`<li><span class="t" style="font-size:16px">${esc(d.toLocaleDateString(LOC(),{day:'numeric',month:'short'}))}</span><div><div class="nm">${esc(x.m.name)}</div><div class="meta">${esc(x.t)} · ${doseText(x.m)}</div></div><span></span></li>`).join('')+'</ul>':'';
 }
 
+/* ---------- refill: under 7 days left ---------- */
+function renderRefill(){
+  const low=S.meds.filter(needsRefill),el=$('#refill');
+  if(!low.length){el.innerHTML='';return}
+  const who=multi()||prof().name?pname(prof()):'';
+  const msg=[tr(`ช่วยซื้อยา${who?'ให้'+who:''}หน่อยนะ ยาใกล้หมดแล้ว`,`Could you help buy medicine${who?' for '+who:''}? It's running low.`),
+    ...low.map(m=>`• ${m.name}: ${tr('เหลือ','left')} ${m.stock} ${uL(m.unit)} (${tr('พอประมาณ','about')} ${daysLeft(m)} ${tr('วัน','days')})`),tr('(ส่งจากแอปเตือนกินยา)','(sent from the Pill reminder app)')].join('\n');
+  el.innerHTML=`<div class="alert"><h3>${tr('ยาใกล้หมด เหลือไม่ถึง 7 วัน','Running low: under 7 days left')}</h3><ul>${low.map(m=>`<li><b>${esc(m.name)}</b> ${tr('เหลือ','')} ${esc(m.stock)} ${esc(uL(m.unit))} · ~${daysLeft(m)} ${tr('วัน','days')}</li>`).join('')}</ul>
+  <a class="line" href="https://line.me/R/share?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C7 4 3 7.2 3 11.2c0 3.5 3.1 6.5 7.4 7.1l-.4 2.4c0 .3.3.5.6.3l3.4-2.6c3.8-.8 7-3.6 7-7.2C21 7.2 17 4 12 4z"/></svg>${tr('ส่ง LINE ให้คนในบ้านช่วยซื้อ','Ask family to buy it on LINE')}</a>
+  <p class="note" style="margin:8px 0 0">${tr('ซื้อมาแล้ว กด + ที่ “ยาของฉัน” เพื่อเพิ่มจำนวนยา','Bought more? Tap + in “My meds” to add to the count.')}</p></div>`;
+}
+
+/* ---------- as-needed medicines: log each dose, warn when too soon or too often ---------- */
+// doses are stored in the normal day log under "id!HH:MM" so backup, pruning and validation already cover them
+function prnTakes(m,P=S,back=1){const out=[];for(let i=back;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d);for(const[x,v]of Object.entries(P.log[k]||{}))if(x.startsWith(m.id+'!'))out.push({k,x,v,at:new Date(k+'T'+v)})}return out.sort((a,b)=>a.at-b.at)}
+let prnWarn=null;
+function prnState(m){
+  const all=prnTakes(m),today=all.filter(t=>t.k===dkey(new Date())),last=all[all.length-1];
+  const next=last&&m.gap?new Date(last.at.getTime()+m.gap*36e5):null;
+  const soon=next&&next>new Date(),many=m.maxd&&today.length>=m.maxd;
+  return{today,last,next,soon,many};
+}
+function renderPrn(){
+  const list=S.meds.filter(m=>m.prn),el=$('#prn');
+  if(!list.length){el.innerHTML='';return}
+  el.innerHTML=`<details class="grp prn" data-g="prn"${closedG.has('prn')?'':' open'}><summary>${CHEV}<h3>${tr('ยากินเมื่อมีอาการ','Only when needed')}</h3></summary><ul class="day">${list.map(m=>{const st=prnState(m),w=prnWarn&&prnWarn.id===m.id&&prnWarn.t>Date.now();
+    const meta=[doseText(m),tr(`วันนี้ ${st.today.length}${m.maxd?'/'+m.maxd:''} ครั้ง`,`today ${st.today.length}${m.maxd?'/'+m.maxd:''}`),st.last?tr('ล่าสุด ','last ')+esc(st.last.v)+(st.last.k!==dkey(new Date())?tr(' (เมื่อวาน)',' (yesterday)'):''):'',st.soon?`<span class="low">${tr('กินได้อีกหลัง ','next after ')}${hm(st.next)}</span>`:''].filter(Boolean).join(' · ');
+    const why=st.many?tr(`วันนี้กินครบ ${m.maxd} ครั้งแล้ว`,`Already ${m.maxd} times today`):st.soon?tr(`เพิ่งกินไปเมื่อ ${st.last.v} ยังไม่ครบ ${m.gap} ชม.`,`Last taken at ${st.last.v}, under ${m.gap} h ago`):'';
+    return `<li><div><div class="nm">${mark(m)}${esc(m.name)}</div><div class="meta">${meta}</div>${noteText(m)}</div><button class="${w?'hot':'ghost'} take" data-prn="${esc(m.id)}">${w?tr('ยืนยันกิน','Confirm'):tr('กินตอนนี้','Take now')}</button>${w?`<div class="warn" role="alert">${why} ${tr('ถ้าแพทย์สั่งให้กินได้ กด “ยืนยันกิน” อีกครั้ง','If your doctor said it is OK, tap “Confirm”.')}</div>`:''}</li>`}).join('')}</ul></details>`;
+}
+function takePrn(id){
+  const m=S.meds.find(x=>x.id===id);if(!m)return;
+  const st=prnState(m);
+  if((st.soon||st.many)&&!(prnWarn&&prnWarn.id===id&&prnWarn.t>Date.now())){prnWarn={id,t:Date.now()+15000};render();setTimeout(render,15100);return}
+  prnWarn=null;
+  const key=dkey(new Date()),L=S.log[key]||(S.log[key]={}),t=hm(new Date());let x=id+'!'+t,i=1;while(L[x])x=id+'!'+t+'.'+i++;
+  L[x]=t;const amt=parseFloat(m.amt)||1;if(typeof m.stock==='number')m.stock=Math.max(0,m.stock-amt);
+  save();render();
+  toast(tr(`บันทึก ${m.name} เวลา ${t} แล้ว`,`Logged ${m.name} at ${t}`),()=>{delete L[x];if(typeof m.stock==='number')m.stock+=amt;save();render()});
+}
+
+/* ---------- doctor appointments ---------- */
+const apAt=a=>new Date(a.d+'T'+(a.t||'09:00'));
+function renderAppts(){
+  const A=(S.appts||[]).slice().sort((a,b)=>apAt(a)-apAt(b)),now=Date.now();
+  const up=A.filter(a=>apAt(a)>now-3*36e5),past=A.filter(a=>apAt(a)<=now-3*36e5).slice(-3).reverse();
+  const when=a=>{const d=dayN(a.d)-dayN(dkey(new Date()));return d===0?tr('วันนี้','today'):d===1?tr('พรุ่งนี้','tomorrow'):d>1&&d<7?tr(`อีก ${d} วัน`,`in ${d} days`):''};
+  const item=(a,old)=>{const d=apAt(a);return `<div class="ap${old?' past':''}"><div class="dd"><b>${d.getDate()}</b>${esc(d.toLocaleDateString(LOC(),{month:'short'}))}</div><div><b>${esc(a.t)}</b> ${when(a)?`<span class="mb">${when(a)}</span>`:''} ${esc(a.where||'')}${a.note?`<div class="mnote">${esc(a.note)}</div>`:''}</div>
+    <div class="row">${old?'':`<button class="ghost" data-apics="${esc(a.id)}">${tr('เพิ่มลงปฏิทิน','Add to calendar')}</button><button class="ghost" data-aprep="${esc(a.id)}">${tr('รายงานให้หมอ','Report for doctor')}</button>`}<button class="ghost" data-aped="${esc(a.id)}">${tr('แก้ไข','Edit')}</button></div></div>`};
+  $('#appts').innerHTML=(up.length?up.map(a=>item(a)).join(''):`<p class="note">${tr('ยังไม่มีนัดที่จะถึง','No upcoming appointments')}</p>`)+(past.length?`<p class="note" style="margin:14px 0 0">${tr('นัดที่ผ่านมา','Past')}</p>`+past.map(a=>item(a,1)).join(''):'');
+  const soon=up.find(a=>apAt(a)-now<7*864e5);
+  $('#apptSoon').innerHTML=soon?`<div class="alert appt"><h3>${tr('นัดหมอ','Doctor appointment')} ${when(soon)||fmtD(soon.d)} ${esc(soon.t)}</h3><div>${esc(soon.where||'')}${soon.note?` · ${esc(soon.note)}`:''}</div><div class="row" style="margin-top:10px"><button class="pri" data-aprep="${esc(soon.id)}">${tr('เตรียมรายงานให้หมอ','Prepare report for doctor')}</button></div></div>`:'';
+}
+let apEditing=null;
+function aTimeRow(v){const[h,mi]=v.split(':').map(Number),o=(n,s)=>`<option value="${pad(n)}"${n===s?' selected':''}>${pad(n)}</option>`;
+  $('#aTime').innerHTML=`<select class="th" aria-label="${tr('ชั่วโมง (24 ชม.)','Hour (24h)')}">${[...Array(24)].map((_,i)=>o(i,h)).join('')}</select><b aria-hidden="true">:</b><select class="tm" aria-label="${tr('นาที','Minutes')}">${[...Array(12)].map((_,i)=>o(i*5,mi-mi%5)).join('')}</select><span>${tr('น.','')}</span>`}
+function openAppt(a){apEditing=a||null;$('#aTitle').textContent=a?tr('แก้ไขนัด','Edit appointment'):tr('เพิ่มนัดหมอ','Add a doctor appointment');
+  $('#aDate').value=a?a.d:'';$('#aDate').min=a?'':dkey(new Date());aTimeRow(a?a.t:'09:00');$('#aWhere').value=a?a.where||'':'';$('#aNote').value=a?a.note||'':'';$('#aErr').hidden=true;$('#aDel').hidden=!a;$('#aDlg').showModal()}
+$('#apAdd').onclick=e=>{e.preventDefault();openAppt()};
+$('#aNo').onclick=()=>$('#aDlg').close();
+$('#aYes').onclick=()=>{const d=$('#aDate').value;$('#aErr').hidden=/^\d{4}-\d{2}-\d{2}$/.test(d);if(!$('#aErr').hidden)return;
+  const a={id:apEditing?apEditing.id:'a'+Date.now().toString(36),d,t:$('#aTime .th').value+':'+$('#aTime .tm').value,where:$('#aWhere').value.trim(),note:$('#aNote').value.trim()};
+  const L=S.appts||(S.appts=[]);if(apEditing)L[L.indexOf(apEditing)]=a;else L.push(a);
+  $('#aDlg').close();save();render();toast(tr('บันทึกนัดแล้ว','Appointment saved'))};
+$('#aDel').onclick=()=>{const L=S.appts||[],i=L.indexOf(apEditing);if(i<0)return;const a=L.splice(i,1)[0];$('#aDlg').close();save();render();toast(tr('ลบนัดแล้ว','Appointment deleted'),()=>{L.splice(i,0,a);save();render()})};
+function apIcs(a){const t=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,' '),c=a.d.replace(/-/g,'')+'T'+a.t.replace(':','')+'00',who=multi()?` (${pname(prof())})`:'';
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//medrem//TH','BEGIN:VEVENT','UID:appt-'+prof().id+'-'+a.id+'@medrem','DTSTAMP:'+c+'Z','DTSTART:'+c,'DURATION:PT1H','SUMMARY:'+t(tr('นัดหมอ','Doctor appointment')+who+(a.where?' '+a.where:'')),'DESCRIPTION:'+t(a.note||''),
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t(tr('พรุ่งนี้นัดหมอ','Doctor appointment tomorrow')),'TRIGGER:-P1D','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t(tr('อีก 2 ชม. นัดหมอ','Doctor appointment in 2 hours')),'TRIGGER:-PT2H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n'}
+function goReport(a){
+  location.hash='history';const det=$('#rpMake').closest('details');det.open=true;
+  const prev=(S.appts||[]).map(apAt).filter(d=>d<Date.now()-864e5).sort((x,y)=>y-x)[0];
+  const gap=prev?Math.ceil((Date.now()-prev)/864e5):30;$('#rpDays').value=gap<=7?'7':gap<=14?'14':'30';
+  $('#rpMake').click();setTimeout(()=>det.scrollIntoView({behavior:'smooth',block:'start'}),60);
+}
+
+/* ---------- health readings ---------- */
+const VR={sys:[50,260],dia:[30,160],pul:[30,220],glu:[20,600],wt:[2,300]};
+let vMet='bp';
+function openVitals(){$('#vDate').value=dkey(new Date());$('#vDate').max=dkey(new Date());for(const id of ['vSys','vDia','vPul','vGlu','vWt'])$('#'+id).value='';$('#vErr').hidden=true;$('#vDlg').showModal()}
+$('#vAdd').onclick=e=>{e.preventDefault();openVitals()};
+$('#vNo').onclick=()=>$('#vDlg').close();
+$('#vYes').onclick=()=>{
+  const d=$('#vDate').value,r={d:/^\d{4}-\d{2}-\d{2}$/.test(d)?d:dkey(new Date()),t:d===dkey(new Date())||!d?hm(new Date()):'12:00'},err=[];
+  const F={sys:'vSys',dia:'vDia',pul:'vPul',glu:'vGlu',wt:'vWt'};
+  for(const[k,id]of Object.entries(F)){const v=$('#'+id).value.trim().replace(',','.');if(!v)continue;const n=+v;if(!isFinite(n)||n<VR[k][0]||n>VR[k][1])err.push($('#'+id).closest('label').firstChild.textContent);else r[k]=n}
+  if(!err.length&&(r.sys==null)!==(r.dia==null))err.push(tr('ใส่ความดันทั้งตัวบนและตัวล่าง','Enter both upper and lower blood pressure'));
+  else if(err.length)err.unshift(tr('ค่านี้ดูไม่ถูกต้อง:','This value looks wrong:'));
+  if(!err.length&&Object.keys(r).length<3)err.push(tr('ใส่อย่างน้อยหนึ่งค่า','Enter at least one reading'));
+  $('#vErr').textContent=err.join(' ');$('#vErr').hidden=!err.length;if(err.length)return;
+  const V=S.vitals||(S.vitals=[]);V.push(r);V.sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));if(V.length>1000)V.splice(0,V.length-1000);
+  if(r.sys==null&&r.glu==null&&r.wt!=null)vMet='wt';else if(r.sys==null&&r.glu!=null)vMet='glu';else if(r.sys!=null)vMet='bp';
+  $('#vDlg').close();save();render();toast(tr('บันทึกค่าแล้ว','Reading saved'));
+};
+$('#vSeg').onclick=e=>{const b=e.target.closest('[data-vm]');if(!b)return;vMet=b.dataset.vm;renderVitals()};
+function renderVitals(){
+  for(const b of $('#vSeg').children)b.setAttribute('aria-pressed',b.dataset.vm===vMet);
+  const V=S.vitals||[],N=30,today=dkey(new Date()),d0=dayN(today)-N+1;
+  const series=vMet==='bp'?[['sys',tr('ตัวบน','Upper'),'--c1'],['dia',tr('ตัวล่าง','Lower'),'--c2']]:[[vMet,vMet==='glu'?tr('น้ำตาล','Sugar'):tr('น้ำหนัก','Weight'),'--c1']];
+  const unit=vMet==='bp'?'mmHg':vMet==='glu'?'mg/dL':tr('กก.','kg');
+  const pts=series.map(([k])=>V.filter(r=>r[k]!=null&&dayN(r.d)>=d0).map(r=>({x:dayN(r.d)-d0+mins(r.t)/1440,v:r[k],r})));
+  const vals=pts.flat().map(p=>p.v);
+  const W=340,L=42,Rt=46,T=10,H=150,B=20,pw=W-L-Rt,ph=H-T-B,sx=x=>L+x/N*pw;
+  // adherence for the same 30 days, its own chart with its own axis (no dual axis)
+  const adh=[];for(let i=0;i<N;i++){const k=dkey(new Date(Date.now()-(N-1-i)*864e5));let L2=dosesFor(k);if(k===today)L2=L2.filter(x=>status(x,true)!=='up');adh.push({k,n:L2.length,t:L2.filter(x=>x.taken).length})}
+  const ax=`<text x="${L}" y="${H-4}">${esc(fmtD(dkey(new Date(Date.now()-(N-1)*864e5))))}</text><text x="${L+pw}" y="${H-4}" text-anchor="end">${tr('วันนี้','today')}</text>`;
+  let chart;
+  if(!vals.length)chart=`<p class="note">${tr('ยังไม่มีค่าใน 30 วันล่าสุด กด “บันทึกค่า” เพื่อเริ่ม','No readings in the last 30 days. Tap “Record” to start.')}</p>`;
+  else{
+    let lo=Math.min(...vals),hi=Math.max(...vals);const padv=Math.max(2,(hi-lo)*.15);lo=Math.floor(lo-padv);hi=Math.ceil(hi+padv);
+    const Y=v=>T+(hi-v)/(hi-lo)*ph,ticks=[lo,Math.round((lo+hi)/2),hi];
+    chart=`${series.length>1?`<div class="legend">${series.map(([k,n,c])=>`<span><i style="background:var(${c})"></i>${n}</span>`).join('')}</div>`:''}
+    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tr('กราฟ','Chart')} ${series.map(s=>s[1]).join(', ')} 30 ${tr('วัน','days')}">
+    ${ticks.map(t=>`<line x1="${L}" x2="${L+pw}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(t)+4}" text-anchor="end">${t}</text>`).join('')}${ax}
+    ${pts.map((p,i)=>p.length?`<polyline fill="none" style="stroke:var(${series[i][2]})" stroke-width="2" stroke-linejoin="round" points="${p.map(q=>sx(q.x).toFixed(1)+','+Y(q.v).toFixed(1)).join(' ')}"/>`
+      +p.map(q=>`<circle cx="${sx(q.x).toFixed(1)}" cy="${Y(q.v).toFixed(1)}" r="4.5" style="fill:var(${series[i][2]})" stroke="var(--card)" stroke-width="2"><title>${esc(fmtD(q.r.d))} ${esc(q.r.t)} · ${series[i][1]} ${q.v} ${unit}</title></circle>`).join('')
+      +`<text class="lbl" x="${sx(p[p.length-1].x)+8}" y="${Y(p[p.length-1].v)+4}">${p[p.length-1].v}</text>`:'').join('')}
+    </svg>`;
+  }
+  const bw=pw/N;
+  chart+=`<div class="legend" style="margin-top:10px"><span><i style="background:var(--ok)"></i>${tr('กินยาตรงตามนัด (% ต่อวัน)','Doses taken (% per day)')}</span></div>
+  <svg class="chart" viewBox="0 0 ${W} 74" role="img" aria-label="${tr('กราฟการกินยา 30 วัน','Doses taken, 30 days')}"><line x1="${L}" x2="${L+pw}" y1="52" y2="52" stroke="var(--line)"/><text x="${L-6}" y="16" text-anchor="end">100%</text>
+  ${adh.map((a,i)=>{const p=a.n?a.t/a.n:0,h=Math.max(a.n?2:0,p*44);return a.n?`<rect x="${(L+i*bw+1).toFixed(1)}" y="${(52-h).toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${h.toFixed(1)}" rx="2" style="fill:var(--ok)"><title>${esc(fmtD(a.k))} · ${a.t}/${a.n}</title></rect>`:''}).join('')}
+  <text x="${L}" y="70">${esc(fmtD(adh[0].k))}</text><text x="${L+pw}" y="70" text-anchor="end">${tr('วันนี้','today')}</text></svg>`;
+  $('#vChart').innerHTML=chart;
+  const recent=V.slice(-10).reverse();
+  $('#vList').innerHTML=recent.length?`<table class="vt"><thead><tr><th>${tr('วันที่','Date')}</th><th>${tr('ความดัน','BP')}</th><th>${tr('ชีพจร','Pulse')}</th><th>${tr('น้ำตาล','Sugar')}</th><th>${tr('น้ำหนัก','Weight')}</th><th></th></tr></thead><tbody>${recent.map(r=>`<tr><td>${esc(fmtD(r.d))} <small class="note">${esc(r.t)}</small></td><td>${r.sys!=null?r.sys+'/'+r.dia:'–'}</td><td>${r.pul??'–'}</td><td>${r.glu??'–'}</td><td>${r.wt??'–'}</td><td><button data-vdel="${V.indexOf(r)}" aria-label="${tr('ลบค่านี้','Delete this reading')}">${X}</button></td></tr>`).join('')}</tbody></table>`:'';
+}
+
+/* ---------- emergency card ---------- */
+const PHONE=/^[0-9+\-() ]{3,20}$/;
+function showSos(edit){
+  const I=S.info||{},C=(I.contacts||[]).filter(c=>c.p),meds=S.meds.filter(m=>!ended(m)),el=$('#eBody');
+  if(edit){
+    const c=[0,1,2].map(i=>(I.contacts||[])[i]||{});
+    el.innerHTML=`<div class="eh"><div><h2>${tr('แก้ไขข้อมูลฉุกเฉิน','Edit emergency info')}</h2><small>${esc(pname(prof()))}</small></div></div><div class="ed">
+    <label>${tr('แพ้ยา / แพ้อาหาร','Drug / food allergies')}<textarea id="eAlg" maxlength="200" placeholder="${tr('เช่น แพ้เพนิซิลลิน, แอสไพริน','e.g. penicillin, aspirin')}">${esc(I.allergy)}</textarea></label>
+    <label>${tr('โรคประจำตัว','Medical conditions')}<textarea id="eCond" maxlength="200" placeholder="${tr('เช่น เบาหวาน ความดันสูง','e.g. diabetes, high blood pressure')}">${esc(I.cond)}</textarea></label>
+    <label>${tr('กรุ๊ปเลือด','Blood type')}<input id="eBlood" maxlength="6" value="${esc(I.blood)}" placeholder="${tr('เช่น O+','e.g. O+')}"></label>
+    ${c.map((x,i)=>`<div class="two"><label>${tr('ผู้ติดต่อ','Contact')} ${i+1}<input id="eN${i}" maxlength="30" value="${esc(x.n)}" placeholder="${tr('เช่น ลูกสาว','e.g. daughter')}"></label><label>${tr('เบอร์โทร','Phone')}<input id="eP${i}" type="tel" maxlength="20" value="${esc(x.p)}"></label></div>`).join('')}
+    <label>${tr('หมายเหตุอื่นๆ (เช่น โรงพยาบาลประจำ, สิทธิการรักษา)','Other notes (e.g. usual hospital, insurance)')}<textarea id="eNote" maxlength="200">${esc(I.note)}</textarea></label>
+    <p class="err" id="eErr" hidden></p>
+    <div class="row" style="justify-content:end"><button class="ghost" id="eNo">${tr('ยกเลิก','Cancel')}</button><button class="pri" id="eYes">${tr('บันทึก','Save')}</button></div></div>`;
+    $('#eNo').onclick=()=>showSos();
+    $('#eYes').onclick=()=>{const cs=[0,1,2].map(i=>({n:$('#eN'+i).value.trim(),p:$('#eP'+i).value.trim()})).filter(x=>x.n||x.p);
+      const bad=cs.find(x=>!PHONE.test(x.p));if(bad){$('#eErr').textContent=tr('เบอร์โทรไม่ถูกต้อง: ','Phone number looks wrong: ')+(bad.p||bad.n);$('#eErr').hidden=false;return}
+      S.info={allergy:$('#eAlg').value.trim(),cond:$('#eCond').value.trim(),blood:$('#eBlood').value.trim(),note:$('#eNote').value.trim(),contacts:cs};save();showSos()};
+    return;
+  }
+  const tel=p=>'tel:'+p.replace(/[^0-9+]/g,'');
+  el.innerHTML=`<div class="eh"><div><h2>${tr('ข้อมูลฉุกเฉิน','Emergency info')}</h2><small>${esc(S.patient||pname(prof()))}${I.blood?' · '+tr('กรุ๊ปเลือด ','blood type ')+esc(I.blood):''}</small></div><button id="eClose" aria-label="${tr('ปิด','Close')}">${X}</button></div>
+  <div class="box alg"><b>${tr('แพ้ยา','Allergies')}</b><div>${I.allergy?esc(I.allergy):tr('ไม่ได้ระบุ','Not recorded')}</div></div>
+  ${I.cond?`<div class="box"><b>${tr('โรคประจำตัว','Conditions')}</b>${esc(I.cond)}</div>`:''}
+  <div class="box"><b>${tr('ยาที่ใช้อยู่','Current medicines')}</b>${meds.length?`<ul>${meds.map(m=>`<li><b style="display:inline;color:inherit;font-size:16px">${esc(m.name)}</b> · ${esc(m.amt||'1')} ${esc(uL(m.unit))} ${m.prn?esc(schedText(m)):esc(m.times.join(', '))}</li>`).join('')}</ul>`:tr('ไม่มี','None')}</div>
+  ${I.note?`<div class="box"><b>${tr('หมายเหตุ','Notes')}</b>${esc(I.note)}</div>`:''}
+  ${C.map(c=>`<a class="call" href="${esc(tel(c.p))}"><span>${esc(c.n||c.p)}<br><small style="font-weight:500">${esc(c.p)}</small></span><span>${tr('โทร','Call')}</span></a>`).join('')}
+  <a class="call red" href="tel:1669"><span>${tr('เจ็บป่วยฉุกเฉิน 1669','Medical emergency 1669')}</span><span>${tr('โทร','Call')}</span></a>
+  <button class="ghost" id="eEdit">${PEN}${tr('แก้ไขข้อมูล','Edit info')}</button>
+  ${!I.allergy&&!C.length?`<p class="note" style="margin:0">${tr('ยังไม่ได้ใส่ข้อมูล กด “แก้ไขข้อมูล” เพื่อเพิ่มการแพ้ยาและเบอร์ติดต่อ','Nothing added yet. Tap “Edit info” to add allergies and contacts.')}</p>`:''}`;
+  $('#eClose').onclick=()=>$('#eDlg').close();$('#eEdit').onclick=()=>showSos(true);
+}
+$('#sosBtn').onclick=$('#sosBig').onclick=()=>{showSos();$('#eDlg').showModal();$('#eClose').focus()};
+
 /* ---------- LINE summary (share link, no server needed) ---------- */
 function summary(ds,now){
   const head=(multi()||prof().name?pname(prof())+' · ':'')+tr('สรุปการกินยา ','Medication summary ')+now.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})+tr(' (ถึง ',' (as of ')+hm(now)+')';
@@ -549,11 +825,12 @@ function summary(ds,now){
 
 /* ---------- views ---------- */
 function show(){
-  const v=['today','meds','history'].includes(location.hash.slice(1))?location.hash.slice(1):'today';
+  const v=['today','meds','health','history'].includes(location.hash.slice(1))?location.hash.slice(1):'today';
   for(const a of document.querySelectorAll('nav.tabs a'))a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
-  for(const s of ['today','meds','history'])$('#v-'+s).hidden=s!==v;
+  for(const s of ['today','meds','health','history'])$('#v-'+s).hidden=s!==v;
 }
 addEventListener('hashchange',show);
+$('#prn').addEventListener('toggle',e=>{if(e.target.dataset&&e.target.dataset.g==='prn')e.target.open?closedG.delete('prn'):closedG.add('prn')},true);
 $('#day').addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.g;if(g)e.target.open?closedG.delete(g):closedG.add(g)},true);
 
 /* ---------- form ---------- */
@@ -589,8 +866,15 @@ function openForm(m){
   $('#nErr').hidden=true;$('#tErr').hidden=true;
   if(m){$('#fName').value=m.name;$('[name=amt]').value=m.amt;$('[name=unit]').value=m.unit;$('[name=meal]').value=m.meal;$('[name=note]').value=m.note||'';$('[name=stock]').value=typeof m.stock==='number'?m.stock:''}
   $('#more').open=!!(m&&(m.note||m.photo||typeof m.stock==='number'));
+  $('#fKind').value=m&&m.prn?'prn':'sched';$('#fRep').value=m&&m.rep||'';$('#fUntil').value=m&&m.until||'';
+  $('[name=gap]').value=m&&m.gap?m.gap:'';$('[name=maxd]').value=m&&m.maxd?m.maxd:'';
+  $('#fDays').innerHTML=WD().map((n,i)=>`<label><input type="checkbox" value="${i}" ${m&&m.rep==='days'&&(m.days||[]).includes(i)||!(m&&m.rep==='days')&&i>0&&i<6?'checked':''}>${n}</label>`).join('');
+  syncKind();
   dlg.showModal();
 }
+function syncKind(){const prn=$('#fKind').value==='prn';$('#fSched').hidden=prn;$('#fPrn').hidden=!prn;$('#fDays').hidden=$('#fRep').value!=='days'}
+$('#fKind').onchange=$('#fRep').onchange=syncKind;
+$('#fCourse').onclick=e=>{const b=e.target.closest('[data-course]');if(!b)return;const n=+b.dataset.course;$('#fUntil').value=n?addDays(dkey(new Date()),n-1):''};
 $('#tAdd').onclick=()=>tRow('12:00');
 $('#fCancel').onclick=()=>dlg.close();
 f.addEventListener('submit',e=>e.preventDefault());
@@ -598,13 +882,19 @@ f.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&
 $('#fSave').onclick=()=>saveForm();
 function saveForm(){
   const nm=$('#fName').value.trim();$('#nErr').hidden=!!nm;if(!nm){$('#fName').focus();return}
-  const times=[...new Set([...$('#tList').querySelectorAll('.trow')].map(r=>r.querySelector('.th').value+':'+r.querySelector('.tm').value))].sort();
-  $('#tErr').hidden=!!times.length;
-  if(!times.length)return;
+  const prn=$('#fKind').value==='prn',rep=prn?'':$('#fRep').value;
+  const times=prn?[]:[...new Set([...$('#tList').querySelectorAll('.trow')].map(r=>r.querySelector('.th').value+':'+r.querySelector('.tm').value))].sort();
+  const days=[...$('#fDays').querySelectorAll('input:checked')].map(i=>+i.value);
+  $('#tErr').textContent=rep==='days'&&!days.length?tr('เลือกอย่างน้อยหนึ่งวัน','Choose at least one day'):tr('ใส่อย่างน้อยหนึ่งเวลา','Add at least one time');
+  const bad=!prn&&(!times.length||rep==='days'&&!days.length);$('#tErr').hidden=!bad;
+  if(bad)return;
+  const num=(v,lo,hi)=>{v=parseFloat(v);return isFinite(v)&&v>=lo&&v<=hi?v:0};
   const st=$('[name=stock]').value.trim();
   const m={id:editing?editing.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
     name:nm,amt:$('[name=amt]').value.trim()||'1',unit:$('[name=unit]').value,meal:$('[name=meal]').value,note:$('[name=note]').value.trim(),times,
     since:editing&&editing.since||dkey(new Date()),photo:fPhoto,color:(f.querySelector('[name=color]:checked')||{}).value||COLORS[0],stock:st!==''&&!isNaN(+st)?Math.max(0,+st):null};
+  if(prn){m.prn=true;m.gap=num($('[name=gap]').value,0,72);m.maxd=Math.round(num($('[name=maxd]').value,0,24))}
+  else{if(rep)m.rep=rep;if(rep==='days')m.days=days;if(rep==='alt')m.from=editing&&editing.rep==='alt'&&editing.from||dkey(new Date());if(/^\d{4}-\d{2}-\d{2}$/.test($('#fUntil').value))m.until=$('#fUntil').value}
   if(editing)S.meds[S.meds.indexOf(editing)]=m;else S.meds.push(m);
   dlg.close();save();render();toast(editing?tr('บันทึกการแก้ไขแล้ว','Changes saved'):tr('เพิ่ม '+m.name+' แล้ว','Added '+m.name));
 }
@@ -643,6 +933,11 @@ document.addEventListener('click',e=>{
     save();render();
   }
   else if(b.dataset.edit)openForm(S.meds.find(m=>m.id===b.dataset.edit));
+  else if(b.dataset.prn)takePrn(b.dataset.prn);
+  else if(b.dataset.aped){e.preventDefault();openAppt((S.appts||[]).find(a=>a.id===b.dataset.aped))}
+  else if(b.dataset.aprep)goReport();
+  else if(b.dataset.apics){const a=(S.appts||[]).find(x=>x.id===b.dataset.apics);if(a)saveFile('doctor-appointment-'+a.d+'.ics',new Blob([apIcs(a)],{type:'text/calendar'})).then(()=>toast(tr('เปิดไฟล์ที่ดาวน์โหลดเพื่อเพิ่มลงปฏิทิน','Open the downloaded file to add it to your calendar'))).catch(x=>toast(fileErr(x)))}
+  else if(b.dataset.vdel){const V=S.vitals||[],i=+b.dataset.vdel,r=V[i];if(!r)return;V.splice(i,1);save();render();toast(tr('ลบค่าแล้ว','Reading deleted'),()=>{V.splice(i,0,r);save();render()})}
 });
 
 /* ---------- alarm: sound, vibration, banner while the page is open ---------- */
@@ -670,7 +965,7 @@ function check(){
   const stage=d=>Math.min(2,Math.floor((nowMin()-mins(d.t))/15)),rep=d=>d.p.data.repeat!==false;
   const id=d=>d.p.id+'~'+d.k,ak=d=>key+id(d)+'#'+(rep(d)?stage(d):0);
   const due=ALL.profiles.flatMap(p=>dosesFor(key,p.data).map(d=>({...d,p}))).filter(d=>status(d,true)==='due'&&!alerted.has(ak(d))&&!(snooze[id(d)]>n)&&(rep(d)||stage(d)===0||!alerted.has(key+id(d)+'#0')));
-  if(!due.length)return;
+  if(!due.length){apAlarm();return}
   due.forEach(d=>alerted.add(ak(d)));
   const late=nowMin()-mins(due[0].t);
   const a=$('#alarm');
@@ -682,20 +977,39 @@ function check(){
   try{if('Notification' in window&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>r.showNotification(tr('ถึงเวลากินยา','Time for your medicine'),{body:due.map(d=>(multi()?pname(d.p)+': ':'')+d.m.name).join(', '),icon:'icon-192.png',tag:'dose',renotify:true,vibrate:[400,200,400]}))}catch(e){}
 }
 
+// appointment reminder banner: once inside 24 hours, again inside 2 hours
+function apAlarm(){
+  const now=Date.now();
+  for(const p of ALL.profiles)for(const a of p.data.appts||[]){
+    const left=apAt(a)-now;if(left<=0||left>864e5)continue;const st=left<=2*36e5?2:1,k='ap~'+p.id+a.id+'#'+st+a.d+a.t;
+    if(alerted.has(k))continue;alerted.add(k);
+    const al=$('#alarm');al.innerHTML=`<b>${st===2?tr('อีกไม่ถึง 2 ชม. มีนัดหมอ','Doctor appointment within 2 hours'):tr('พรุ่งนี้มีนัดหมอ','Doctor appointment soon')} ${esc(a.t)}</b><div style="margin-top:6px">${multi()?`<span class="who">${esc(pname(p))}</span>`:''}${esc(fmtD(a.d))} · ${esc(a.where||'')}${a.note?'<br><small>'+esc(a.note)+'</small>':''}</div><div class="row"><button id="apOk">${CHK}${tr('รับทราบ','OK')}</button><button class="soft" id="apRep">${tr('เตรียมรายงานให้หมอ','Prepare report')}</button></div>`;
+    al.hidden=false;$('#apOk').onclick=hideAlarm;$('#apRep').onclick=()=>{hideAlarm();if(p.id!==ALL.cur)useProfile(p.id);goReport()};
+    beep();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+    return;
+  }
+}
+
 /* ---------- calendar export ---------- */
 function ics(){
   const t=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,' ');
   const d=new Date(),ymd=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//medrem//TH','CALSCALE:GREGORIAN'];
-  for(const P of ALL.profiles)for(const m of P.data.meds)for(const tm of m.times){
+  const BY=['SU','MO','TU','WE','TH','FR','SA'];
+  for(const P of ALL.profiles)for(const m of P.data.meds){
+    if(m.prn||ended(m))continue;
+    let first=null;for(let i=0;i<14&&!first;i++){const k=addDays(dkey(d),i);if(onDay(m,k))first=k}
+    if(!first)continue;
+    const rr=(m.rep==='alt'?'RRULE:FREQ=DAILY;INTERVAL=2':m.rep==='days'?'RRULE:FREQ=WEEKLY;BYDAY='+m.days.map(i=>BY[i]).join(','):'RRULE:FREQ=DAILY')+(m.until?';UNTIL='+m.until.replace(/-/g,'')+'T235959':'');
+  for(const tm of m.times){
     const nm=(multi()?`(${pname(P)}) `:'')+m.name;
     L.push('BEGIN:VEVENT','UID:'+P.id+'-'+m.id+'-'+tm.replace(':','')+'@medrem','DTSTAMP:'+ymd+'T000000Z',
-      'DTSTART:'+ymd+'T'+tm.replace(':','')+'00','DURATION:PT10M','RRULE:FREQ=DAILY',
+      'DTSTART:'+first.replace(/-/g,'')+'T'+tm.replace(':','')+'00','DURATION:PT10M',rr,
       'SUMMARY:'+t(tr('กินยา ','Take ')+nm),'DESCRIPTION:'+t((m.amt||'1')+' '+uL(m.unit||'')+(m.meal?' '+mL(m.meal):'')+(m.note?' – '+m.note:'')),
       'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t(tr('กินยา ','Take ')+nm),'TRIGGER:PT0M','END:VALARM');
     if(P.data.repeat!==false)for(const p of ['PT15M','PT30M'])L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t(tr('เตือนซ้ำ: กินยา ','Reminder: take ')+nm),'TRIGGER:'+p,'END:VALARM');
     L.push('END:VEVENT');
-  }
+  }}
   L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n';
 }
 const IS_APP=true;
@@ -723,14 +1037,22 @@ const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 function cleanData(d){
   const HM=/^([01]\d|2[0-3]):[0-5]\d$/,DK=/^\d{4}-\d{2}-\d{2}$/;
   if(!d||!Array.isArray(d.meds))return null;
+  const num=(v,lo,hi)=>typeof v==='number'&&isFinite(v)&&v>=lo&&v<=hi?v:undefined;
   const meds=d.meds.filter(m=>m&&typeof m.id==='string'&&/^[\w-]{1,40}$/.test(m.id)&&typeof m.name==='string'&&Array.isArray(m.times)).slice(0,60).map(m=>({
+    ...(m.prn===true?{prn:true,gap:num(m.gap,0,72)||0,maxd:Math.round(num(m.maxd,0,24)||0)}:{}),
+    ...(m.rep==='alt'?{rep:'alt',from:DK.test(m.from)?m.from:undefined}:m.rep==='days'&&Array.isArray(m.days)?{rep:'days',days:[...new Set(m.days.filter(i=>Number.isInteger(i)&&i>=0&&i<7))].sort()}:{}),
+    until:DK.test(m.until)?m.until:undefined,
     id:m.id,name:str(m.name,60),amt:str(m.amt,6)||'1',unit:str(m.unit,12)||'เม็ด',meal:str(m.meal,30),note:str(m.note,80),
     times:[...new Set(m.times.filter(t=>HM.test(t)))].sort(),since:DK.test(m.since)?m.since:undefined,
     color:/^#[0-9a-f]{6}$/i.test(m.color)?m.color:'#ffd23f',photo:typeof m.photo==='string'&&PIC.test(m.photo)?m.photo:null,
-    stock:typeof m.stock==='number'&&isFinite(m.stock)?Math.max(0,Math.min(99999,m.stock)):null})).filter(m=>m.name&&m.times.length);
+    stock:typeof m.stock==='number'&&isFinite(m.stock)?Math.max(0,Math.min(99999,m.stock)):null})).filter(m=>m.name&&(m.prn||m.times.length)&&!(m.rep==='days'&&!m.days.length));
+  const vitals=(Array.isArray(d.vitals)?d.vitals:[]).slice(-1000).filter(r=>r&&DK.test(r.d)).map(r=>{const o={d:r.d,t:HM.test(r.t)?r.t:'12:00'};for(const k in VR){const v=num(r[k],...VR[k]);if(v!=null)o[k]=v}return o}).filter(r=>Object.keys(r).length>2);
+  const appts=(Array.isArray(d.appts)?d.appts:[]).slice(0,100).filter(a=>a&&typeof a.id==='string'&&/^[\w-]{1,30}$/.test(a.id)&&DK.test(a.d)).map(a=>({id:a.id,d:a.d,t:HM.test(a.t)?a.t:'09:00',where:str(a.where,60),note:str(a.note,100)}));
+  const I=d.info&&typeof d.info==='object'?d.info:{};
+  const info={allergy:str(I.allergy,200),cond:str(I.cond,200),blood:str(I.blood,6),note:str(I.note,200),contacts:(Array.isArray(I.contacts)?I.contacts:[]).slice(0,3).filter(c=>c&&PHONE.test(c.p)).map(c=>({n:str(c.n,30),p:c.p}))};
   const log={};
   for(const[k,v]of Object.entries(d.log||{}))if(DK.test(k)&&v&&typeof v==='object'){log[k]={};for(const[dk,tv]of Object.entries(v))if(typeof dk==='string'&&dk.length<60&&HM.test(tv))log[k][dk]=tv}
-  return{meds,log,best:Number.isFinite(d.best)?d.best:0,repeat:d.repeat!==false,patient:str(d.patient,40)};
+  return{meds,log,best:Number.isFinite(d.best)?d.best:0,repeat:d.repeat!==false,patient:str(d.patient,40),vitals,appts,info};
 }
 function cleanBackup(o){
   if(!o||o.app!=='medrem'||!o.data)return null;
@@ -762,8 +1084,14 @@ async function drawReport(days,name){
   for(const d of dates){const k=dkey(d),isT=k===dkey(now);let L=dosesFor(k);if(isT)L=L.filter(x=>status(x,true)!=='up');
     let t=0;for(const x of L){const p=per[x.m.id]||(per[x.m.id]={m:x.m,n:0,t:0});p.n++;if(x.taken){p.t++;t++}else miss.push({d,x})}
     tot+=L.length;tk+=t;daily.push({d,n:L.length,t})}
-  const rows=Object.values(per),ms=miss.slice(-14).reverse();
-  const W=1080,P=56,H=420+rows.length*56+70+Math.ceil(days/10)*96+(ms.length?70+ms.length*40:0)+90;
+  const rows=Object.values(per),ms=miss.slice(-14).reverse(),extra=[];
+  for(const m of S.meds.filter(m=>m.prn)){let n=0;for(const d of dates)for(const x in S.log[dkey(d)]||{})if(x.startsWith(m.id+'!'))n++;extra.push(tr(`${m.name} (เมื่อมีอาการ): กิน ${n} ครั้ง`,`${m.name} (as needed): taken ${n} times`))}
+  const VV=(S.vitals||[]).filter(r=>r.d>=dkey(dates[0])),avg=k=>{const a=VV.filter(r=>r[k]!=null);return a.length?Math.round(a.reduce((s,r)=>s+r[k],0)/a.length*10)/10:null},lastOf=k=>{const a=VV.filter(r=>r[k]!=null);return a[a.length-1]};
+  if(lastOf('sys'))extra.push(tr(`ความดันล่าสุด ${lastOf('sys').sys}/${lastOf('sys').dia} mmHg · เฉลี่ย ${Math.round(avg('sys'))}/${Math.round(avg('dia'))} (${VV.filter(r=>r.sys!=null).length} ครั้ง)`,`Blood pressure latest ${lastOf('sys').sys}/${lastOf('sys').dia} mmHg · average ${Math.round(avg('sys'))}/${Math.round(avg('dia'))} (${VV.filter(r=>r.sys!=null).length} readings)`));
+  if(lastOf('glu'))extra.push(tr(`น้ำตาลล่าสุด ${lastOf('glu').glu} mg/dL · เฉลี่ย ${Math.round(avg('glu'))} (${VV.filter(r=>r.glu!=null).length} ครั้ง)`,`Blood sugar latest ${lastOf('glu').glu} mg/dL · average ${Math.round(avg('glu'))} (${VV.filter(r=>r.glu!=null).length} readings)`));
+  if(lastOf('wt'))extra.push(tr(`น้ำหนักล่าสุด ${lastOf('wt').wt} กก.`,`Weight latest ${lastOf('wt').wt} kg`));
+  const al=S.info&&S.info.allergy;if(al)extra.unshift(tr('แพ้ยา: ','Allergies: ')+al);
+  const W=1080,P=56,H=420+rows.length*56+70+Math.ceil(days/10)*96+(ms.length?70+ms.length*40:0)+(extra.length?70+extra.length*40:0)+90;
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const T=(s,X,Y,f,col='#1b1d29',al='left',max)=>{x.font=f;x.fillStyle=col;x.textAlign=al;let v=String(s);if(max)while(x.measureText(v).width>max&&v.length>1)v=v.slice(0,-2)+'…';x.fillText(v,X,Y)};
   x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#1f2f6b';x.fillRect(0,0,W,16);
@@ -779,7 +1107,7 @@ async function drawReport(days,name){
   y+=14;x.fillStyle='#e6e3dc';x.fillRect(P,y,W-2*P,2);
   for(const r of rows){y+=42;const p=r.n?Math.round(r.t/r.n*100):0;
     x.fillStyle=r.m.color;x.beginPath();x.arc(P+10,y-9,10,0,7);x.fill();
-    T(r.m.name,P+30,y,F(600,26),'#1b1d29','left',380);T([r.m.meal&&mL(r.m.meal),r.m.times.join(', ')].filter(Boolean).join(' · '),P+430,y,F(400,22),'#1b1d29','left',330);
+    T(r.m.name,P+30,y,F(600,26),'#1b1d29','left',380);T([r.m.meal&&mL(r.m.meal),schedText(r.m),r.m.times.join(', ')].filter(Boolean).join(' · '),P+430,y,F(400,22),'#1b1d29','left',330);
     T(`${r.t}/${r.n}`,W-P-130,y,F(500,24),'#1b1d29','right');T(p+'%',W-P,y,F(700,26),p>=80?'#1f7a55':p>=50?'#b7791f':'#b93a20','right');
     y+=14;x.fillStyle='#efede8';x.fillRect(P,y,W-2*P,1)}
   y+=60;T(tr('รายวัน (สีเขียว = ครบ, เหลือง = บางมื้อ, แดง = ไม่ได้กิน, เทา = ไม่มียา)','Daily (green = all, amber = some, red = none, grey = no doses)'),P,y,F(500,22),'#646878','left',W-2*P);
@@ -788,6 +1116,7 @@ async function drawReport(days,name){
     x.fillStyle=!d.n?'#e6e3dc':d.t===d.n?'#2fb67c':d.t?'#f2b632':'#e2553a';x.beginPath();x.roundRect(cx+6,cy+8,cw-12,52,12);x.fill();
     T(d.d.getDate(),cx+cw/2,cy+44,F(700,22),d.n?'#fff':'#646878','center');T(d.d.toLocaleDateString(loc,{weekday:'short'}),cx+cw/2,cy+84,F(400,18),'#646878','center')});
   y+=Math.ceil(days/10)*96;
+  if(extra.length){y+=50;T(tr('ข้อมูลเพิ่มเติม','Other information'),P,y,F(700,26));for(const t of extra){y+=40;T(t,P,y,F(400,24),'#1b1d29','left',W-2*P)}}
   if(ms.length){y+=50;T(tr('มื้อที่ไม่ได้ติ๊ก (ล่าสุด)','Doses not ticked (latest)'),P,y,F(700,26));
     for(const {d,x:dd} of ms){y+=40;T(`${d.toLocaleDateString(loc,{day:'numeric',month:'short'})}  ${dd.t}  ${dd.m.name}`,P,y,F(400,24),'#1b1d29','left',W-2*P)}}
   T(tr('สร้างจากแอปเตือนกินยา ข้อมูลมาจากการติ๊กของผู้ใช้ ไม่ใช่การยืนยันทางการแพทย์','Made with the Pill reminder app from what the user ticked; not a medical record.'),P,H-36,F(400,20),'#8a8e9c','left',W-2*P);
@@ -795,7 +1124,7 @@ async function drawReport(days,name){
 }
 let rpBlob=null;
 $('#rpMake').onclick=async()=>{
-  if(!S.meds.length){$('#rpNote').textContent=tr('เพิ่มยาก่อน','Add a medicine first');$('#rpOut').hidden=false;return}
+  if(!S.meds.length&&!(S.vitals||[]).length){$('#rpNote').textContent=tr('เพิ่มยาก่อน','Add a medicine first');$('#rpOut').hidden=false;return}
   S.patient=$('#rpName').value.trim();save();
   const c=await drawReport(+$('#rpDays').value,S.patient);
   rpBlob=await new Promise(r=>c.toBlob(r,'image/png'));
