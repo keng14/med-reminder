@@ -10,5 +10,6 @@ Thai/English medication reminder PWA for mobile. Works offline, installs to the 
 
 ## Notes
 - Data stays on the device (localStorage). Nothing is sent to a server.
-- Alerts (sound, vibration, notification) work while the app is open. For reminders when it is closed, use **Add to phone calendar (.ics)**.
+- Alerts (sound, vibration, notification) work while the app is open, and repeat after 15 and 30 minutes if a dose is not ticked. For reminders when it is closed, use **Add to phone calendar (.ics)**.
+- Backup/restore is a JSON file (My meds → Backup & move data). The doctor report is a PNG (History → Report for your doctor).
 - After changing files, bump `VERSION` in `sw.js` so installed apps pick up the update.
