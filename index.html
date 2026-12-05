@@ -282,6 +282,8 @@ textarea{font:inherit;font-size:16px;min-height:72px;border:1.5px solid var(--li
     <div id="prn"></div>
     <a class="line" id="lineBtn" href="https://line.me/R/share" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C7 4 3 7.2 3 11.2c0 3.5 3.1 6.5 7.4 7.1l-.4 2.4c0 .3.3.5.6.3l3.4-2.6c3.8-.8 7-3.6 7-7.2C21 7.2 17 4 12 4z"/></svg><span data-en="Send today's summary to family on LINE">ส่งสรุปวันนี้ให้ครอบครัวทาง LINE</span></a>
     <p class="note" data-en="Opens LINE so you can pick a family chat or group and press send.">กดแล้วจะเปิด LINE ให้เลือกแชตหรือกลุ่มครอบครัว แล้วกดส่ง</p>
+    <button class="ghost wide" id="cardBtn" style="width:100%;margin-top:10px"><span data-en="Make a greeting card picture for family">ทำการ์ดภาพสวยๆ ส่งครอบครัว</span></button>
+    <div id="cardOut" hidden style="margin-top:10px"><img id="cardImg" alt="การ์ดสรุปวันนี้" style="width:100%;border-radius:16px;display:block"><div class="row" style="margin-top:10px"><button class="pri" id="cardShare" hidden><span data-en="Send picture (pick LINE)">ส่งรูป (เลือก LINE)</span></button><button class="ghost" id="cardSave"><span data-en="Save picture">บันทึกรูป</span></button><button class="ghost" id="cardNext"><span data-en="Other colour">เปลี่ยนสี</span></button></div><p class="note" id="cardNote" data-en="LINE can't take a picture through a link. Tap “Send picture” and pick LINE, or save the picture and send it from LINE's photo button.">LINE รับรูปผ่านลิงก์ไม่ได้ กด “ส่งรูป” แล้วเลือก LINE หรือบันทึกรูปแล้วส่งจากปุ่มรูปภาพในแชต LINE</p></div>
     <p class="note" id="syncNote"></p>
   </section>
 
@@ -580,7 +582,7 @@ function openProfile(p){
   $('#pCols').innerHTML=PCOLS.map((c,i)=>`<input type="radio" name="pcol" value="${c}" style="--c:${c}" aria-label="${tr('สี','Colour')} ${i+1}" ${c===col?'checked':''}>`).join('');
   $('#pDlg').showModal();setTimeout(()=>$('#pName').focus(),50);
 }
-function useProfile(id){ALL.cur=id;S=prof().data;$('#rpName').value=S.patient||(prof().name||'');$('#rpOut').hidden=true;save();render()}
+function useProfile(id){ALL.cur=id;S=prof().data;$('#rpName').value=S.patient||(prof().name||'');$('#rpOut').hidden=true;$('#cardOut').hidden=true;save();render()}
 $('#pNo').onclick=()=>$('#pDlg').close();
 $('#pYes').onclick=()=>{
   const nm=$('#pName').value.trim();$('#pErr').hidden=!!nm;if(!nm)return;
@@ -1145,6 +1147,67 @@ const rpName=()=>`medication-report-${dkey(new Date())}.png`;
 $('#rpSave').onclick=async()=>{try{await saveFile(rpName(),rpBlob);$('#rpNote').textContent=tr('บันทึกรูปแล้ว','Image saved')}catch(e){$('#rpNote').textContent=fileErr(e)}};
 $('#rpShare').onclick=async()=>{try{await navigator.share({files:[new File([rpBlob],rpName(),{type:'image/png'})],title:tr('รายงานการกินยา','Medication report')})}catch(e){}};
 $('#rpPrint').onclick=()=>print();
+
+/* ---------- greeting card for family on LINE (canvas -> PNG). Times and ticks only: no doses or health values, it goes to a group chat ---------- */
+// Thai weekday colours, Sunday first
+const DAYC=[['#e8414b','#ffb3a7'],['#f5b301','#ffe58a'],['#ec5f9b','#ffc4dc'],['#2fae63','#b5ecc4'],['#f07f1d','#ffd0a1'],['#2f8de4','#b9dcff'],['#8a4fd8','#d8c2ff']];
+const BLESS=[['ขอให้สุขภาพแข็งแรง','อิ่มบุญ อิ่มใจ ตลอดวันอาทิตย์'],['ขอให้วันนี้สดใส','สุขภาพแข็งแรง ยิ้มได้ทั้งวัน'],['ขอให้มีความสุข','ร่างกายแข็งแรง ใจเบิกบาน'],['ขอให้สุขภาพดี','มีแต่เรื่องดีๆ เข้ามา'],['ขอให้แข็งแรงสดชื่น','คิดสิ่งใดสมปรารถนา'],['ขอให้สุขกายสบายใจ','รับวันศุกร์อย่างสดใส'],['ขอให้พักผ่อนเต็มที่','สุขภาพแข็งแรงทั้งครอบครัว']];
+const BLESS_EN=[['Wishing you good health','and a peaceful Sunday'],['Have a bright Monday','stay healthy and smiling'],['Wishing you a happy Tuesday','strong body, happy heart'],['Good health to you','and good things all day'],['Stay well and fresh','this lovely Thursday'],['Happy Friday','relax, smile and stay well'],['Rest well this Saturday','good health to all the family']];
+let cardTheme=null,cardBlob=null;
+async function drawCard(th){
+  try{await document.fonts.load('700 40px Anuphan')}catch(e){}
+  const F=(w,px)=>`${w} ${px}px Anuphan, "Noto Sans Thai", sans-serif`;
+  const now=new Date(),wd=now.getDay(),[c1,c2]=DAYC[th],W=1080,H=1350;
+  const ds=dosesFor(dkey(now)),st=streak();
+  // count by dose time ("meal"), matching the bubbles
+  const TT=[...new Set(ds.map(d=>d.t))].map(t=>({t,ok:ds.filter(d=>d.t===t).every(d=>d.taken)})),done=TT.filter(t=>t.ok).length;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const T=(s,X,Y,f,col,al='center',max)=>{x.font=f;x.fillStyle=col;x.textAlign=al;let v=String(s);if(max)while(x.measureText(v).width>max&&v.length>1)v=v.slice(0,-2)+'…';x.fillText(v,X,Y)};
+  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,c2);g.addColorStop(.55,c1);g.addColorStop(1,c1);x.fillStyle=g;x.fillRect(0,0,W,H);
+  // sun rays from the top
+  x.save();x.translate(W/2,250);x.fillStyle='rgba(255,255,255,.16)';for(let i=0;i<18;i++){x.rotate(Math.PI/9);x.beginPath();x.moveTo(0,0);x.lineTo(-60,-1100);x.lineTo(60,-1100);x.fill()}x.restore();
+  // soft bokeh dots (fixed positions so every card looks the same)
+  for(let i=0;i<26;i++){const r=10+(i*37%46);x.fillStyle=`rgba(255,255,255,${.12+(i%4)*.06})`;x.beginPath();x.arc((i*263)%W,(i*181+40)%H,r,0,7);x.fill()}
+  const flower=(cx,cy,r,col,rot)=>{x.save();x.translate(cx,cy);x.rotate(rot);x.fillStyle=col;for(let i=0;i<5;i++){x.rotate(Math.PI*2/5);x.beginPath();x.ellipse(0,-r*.62,r*.36,r*.6,0,0,7);x.fill()}x.fillStyle='#ffd23f';x.beginPath();x.arc(0,0,r*.28,0,7);x.fill();x.restore()};
+  [[90,110,90,'#fff',.2],[200,60,48,'rgba(255,255,255,.85)',.9],[990,140,80,'#fff',.6],[900,60,40,'rgba(255,255,255,.85)',1.3],[60,1270,70,'#fff',.4],[1010,1250,95,'#fff',1.1],[150,1180,40,'rgba(255,255,255,.8)',.1]].forEach(f=>flower(...f));
+  // greeting
+  const greet=lang==='en'?'Happy '+now.toLocaleDateString('en-GB',{weekday:'long'}):'สวัสดี'+now.toLocaleDateString('th-TH',{weekday:'long'});
+  x.lineJoin='round';x.font=F(700,lang==='en'?104:120);x.textAlign='center';x.lineWidth=22;x.strokeStyle=c1;x.strokeText(greet,W/2,300,W-120);
+  x.shadowColor='rgba(0,0,0,.18)';x.shadowBlur=12;x.shadowOffsetY=6;x.fillStyle='#fff';x.fillText(greet,W/2,300,W-120);x.shadowColor='transparent';
+  T(now.toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'}),W/2,370,F(600,38),'#fff');
+  // white card
+  const nm=prof().name||S.patient||'',ch=206+(nm?90:0)+(TT.length?212:0)+(st>=2?134:0),cy=Math.max(420,745-ch/2);x.fillStyle='rgba(255,255,255,.96)';x.shadowColor='rgba(0,0,0,.15)';x.shadowBlur=30;x.shadowOffsetY=10;x.beginPath();x.roundRect(80,cy,W-160,ch,44);x.fill();x.shadowColor='transparent';
+  let y=cy+90;if(nm){T(nm,W/2,y,F(700,52),'#1b1d29','center',W-260);y+=90}
+  const all=TT.length&&done===TT.length,head=!ds.length?tr('วันนี้ไม่มียาที่ต้องกิน','No medicine due today'):all?tr('กินยาครบทุกมื้อแล้ว','All medicine taken today'):tr(`กินยาแล้ว ${done} จาก ${TT.length} มื้อ`,`${done} of ${TT.length} doses taken`);
+  T(head,W/2,y,F(700,all?60:54),all?'#1f7a55':'#1b1d29','center',W-240);
+  T(!ds.length?tr('ขอให้มีความสุขนะ','Have a lovely day'):all?tr('ไม่ต้องห่วงนะ แข็งแรงดี','No need to worry, all is well'):ds.some(d=>status(d,true)==='miss')?tr('จะคอยเตือนกันนะ','We will keep reminding'):tr('มื้อต่อไปจะกินตามเวลา','Next ones on time'),W/2,y+=56,F(500,36),'#646878','center',W-240);
+  // one bubble per dose time, ticked if every dose at that time is taken
+  const times=TT.slice(0,6),bw=Math.min(150,(W-240)/Math.max(1,times.length)),bx=W/2-bw*times.length/2,by=y+120;if(TT.length)y+=212;
+  times.forEach(({t,ok},i)=>{const cx=bx+bw*i+bw/2;
+    x.fillStyle=ok?'#2fb67c':'#eceae5';x.beginPath();x.arc(cx,by,48,0,7);x.fill();
+    if(ok){x.strokeStyle='#fff';x.lineWidth=11;x.lineCap='round';x.beginPath();x.moveTo(cx-21,by+1);x.lineTo(cx-6,by+17);x.lineTo(cx+22,by-15);x.stroke()}
+    else{x.strokeStyle='#c9c6be';x.lineWidth=6;x.beginPath();x.arc(cx,by,26,0,7);x.stroke()}
+    T(t,cx,by+92,F(600,32),'#1b1d29')});
+  // streak medal
+  if(st>=2){const my=y+90;const lab=tr(`กินครบติดต่อกัน ${st} วัน`,`${st} days in a row`);x.font=F(700,40);const mx=W/2-(x.measureText(lab).width+108)/2+44;
+    x.fillStyle='#ffd23f';x.beginPath();x.arc(mx,my,44,0,7);x.fill();x.strokeStyle='#e8a800';x.lineWidth=6;x.stroke();T(st,mx,my+16,F(700,st>99?34:44),'#7a4b00');T(lab,mx+64,my+14,F(700,40),'#b7791f','left',W-300)}
+  // blessing
+  const [b1,b2]=(lang==='en'?BLESS_EN:BLESS)[wd];
+  x.shadowColor='rgba(0,0,0,.2)';x.shadowBlur=10;T(b1,W/2,1160,F(700,56),'#fff','center',W-160);T(b2,W/2,1225,F(600,40),'#fff','center',W-160);x.shadowColor='transparent';
+  T(tr('ส่งด้วยความห่วงใย จากแอปเตือนกินยา','Sent with love from the pill reminder app'),W/2,1310,F(400,24),'rgba(255,255,255,.85)');
+  return c;
+}
+async function makeCard(){
+  if(cardTheme==null)cardTheme=new Date().getDay();
+  const c=await drawCard(cardTheme);cardBlob=await new Promise(r=>c.toBlob(r,'image/png'));
+  $('#cardImg').src=c.toDataURL('image/png');$('#cardOut').hidden=false;
+  $('#cardShare').hidden=!(navigator.canShare&&navigator.canShare({files:[new File([cardBlob],'c.png',{type:'image/png'})]}));
+}
+const cardName=()=>`family-card-${dkey(new Date())}.png`;
+$('#cardBtn').onclick=makeCard;
+$('#cardNext').onclick=()=>{cardTheme=(cardTheme+1)%7;makeCard()};
+$('#cardSave').onclick=()=>saveFile(cardName(),cardBlob).then(()=>toast(tr('บันทึกรูปแล้ว เปิด LINE แล้วส่งรูปจากอัลบั้ม','Picture saved. Open LINE and send it from your photos'))).catch(e=>toast(fileErr(e)));
+$('#cardShare').onclick=async()=>{try{await navigator.share({files:[new File([cardBlob],cardName(),{type:'image/png'})]})}catch(e){}};
 
 /* ---------- large text ---------- */
 function applyBig(on){document.documentElement.classList.toggle('big',on);$('#bigBtn').setAttribute('aria-pressed',on);$('#bigBtn').className=on?'pri sq':'ghost sq'}
