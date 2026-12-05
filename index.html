@@ -306,6 +306,14 @@ textarea{font:inherit;font-size:16px;min-height:72px;border:1.5px solid var(--li
       <p class="note" id="bkNote"></p>
     </div>
     </details>
+    <details class="sec" id="lnSec"><summary><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><h2 data-en="LINE alerts for family">แจ้ง LINE ครอบครัว</h2></summary>
+    <div class="card">
+      <p style="margin-top:0" data-en="Family in a LINE group get a message if a dose is not ticked, plus a summary every evening. In the group, type &quot;pair&quot;, then paste the link the bot sends here. Only names, medicine names, times and ticks are sent.">คนในกลุ่ม LINE จะได้ข้อความเมื่อยังไม่ติ๊กกินยา และสรุปทุกเย็น ในกลุ่มพิมพ์ "ผูกแอป" แล้วนำลิงก์ที่บอทส่งมาวางที่นี่ ส่งไปเฉพาะชื่อ ชื่อยา เวลา และการติ๊ก</p>
+      <div class="row"><input id="lnIn" style="flex:1;min-width:0" placeholder="https://…#pair=ABC123@…" autocomplete="off"><button class="pri" id="lnBtn"><span data-en="Connect">เชื่อม</span></button></div>
+      <div class="row" id="lnOn" hidden><button class="ghost" id="lnOff"><span data-en="Disconnect">เลิกเชื่อม</span></button></div>
+      <p class="note" id="lnNote"></p>
+    </div>
+    </details>
   </section>
 
   <section id="v-health" hidden>
@@ -476,6 +484,7 @@ const alerted=new Set(),snooze={};
 /* ---------- storage: account db when available, this browser otherwise ---------- */
 function save(){
   try{localStorage.setItem('medrem',JSON.stringify(ALL))}catch(e){}
+  lineSoon();
 }
 function syncNote(t){$('#syncNote').textContent=t}
 syncNote(tr('ข้อมูลเก็บในเครื่องนี้ ใช้ได้แม้ไม่มีอินเทอร์เน็ต','Data is stored on this device and works offline'));
@@ -1148,6 +1157,42 @@ console.assert(mins('08:30')===510&&dkey(new Date(2026,0,5))==='2026-01-05','hel
 applyLang();$('#repChk').checked=S.repeat!==false;$('#rpName').value=S.patient||prof().name||'';show();render();check();
 try{if(!localStorage.getItem('medguide'))$('#guide').showModal()}catch(e){}
 setInterval(check,15000);
+/* ---------- LINE family bot: send today + next 2 days of doses (names, times, ticks) to the paired server ---------- */
+var LN=null;try{LN=JSON.parse(localStorage.getItem('medline')||'null')}catch(e){}
+var lnT=0; // var + function: save() can run before this block
+function lineSoon(){if(LN){clearTimeout(lnT);lnT=setTimeout(lineSync,2000)}}
+function lineDays(){
+  const days={};
+  for(let i=0;i<3;i++){const d=new Date();d.setDate(d.getDate()+i);const k=dkey(d);
+    days[k]=ALL.profiles.flatMap(p=>dosesFor(k,p.data).map(x=>({p:pname(p).slice(0,20),m:String(x.m.name||'').slice(0,40),t:x.t,ok:x.taken||''})))}
+  return days;
+}
+async function lineSync(){
+  if(!LN)return;
+  try{const r=await fetch(LN.url+'/sync',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+LN.token},body:JSON.stringify({days:lineDays()})});
+    if(r.status===401){LN=null;localStorage.removeItem('medline');lineUI(tr('กลุ่ม LINE ยกเลิกการเชื่อมแล้ว','The LINE group disconnected this phone'));return}
+    if(r.ok){LN.at=hm(new Date());localStorage.setItem('medline',JSON.stringify(LN));lineUI()}
+  }catch(e){} // offline: next save or reopening the app sends it again
+}
+function lineUI(msg){
+  $('#lnIn').closest('.row').hidden=!!LN;$('#lnOn').hidden=!LN;
+  $('#lnNote').textContent=msg||(LN?tr('เชื่อมกับกลุ่ม LINE แล้ว','Connected to the LINE group')+(LN.at?tr(` · ส่งล่าสุด ${LN.at}`,` · last sent ${LN.at}`):''):'');
+}
+async function linePair(text){
+  const m=/pair=([A-Za-z0-9]{6})@([\w.-]+)/.exec(text||'');
+  if(!m){lineUI(tr('ไม่พบรหัส ให้วางลิงก์ทั้งบรรทัดที่บอทส่งมา','No code found. Paste the whole link the bot sent.'));return}
+  lineUI(tr('กำลังเชื่อม…','Connecting…'));
+  try{const url='https://'+m[2],r=await fetch(url+'/pair',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:m[1]})}),o=await r.json();
+    if(!o.token){lineUI(tr('รหัสหมดอายุหรือไม่ถูกต้อง พิมพ์ "ผูกแอป" ในกลุ่มอีกครั้ง','Code expired or wrong. Type "pair" in the group again.'));return}
+    LN={url,token:o.token};localStorage.setItem('medline',JSON.stringify(LN));$('#lnIn').value='';lineUI();lineSync();
+  }catch(e){lineUI(tr('เชื่อมไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่','Could not connect. Check the internet and try again.'))}
+}
+$('#lnBtn').onclick=()=>linePair($('#lnIn').value);
+$('#lnOff').onclick=async()=>{if(!LN)return;const o=LN;LN=null;localStorage.removeItem('medline');lineUI();try{await fetch(o.url+'/unpair',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+o.token},body:'{}'})}catch(e){}};
+if(/#pair=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+'#meds');dispatchEvent(new Event('hashchange'));$('#lnSec').open=true;linePair(h)}
+lineUI();lineSync();addEventListener('online',lineSync);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')lineSync()});
+
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 }
 </script>
