@@ -310,9 +310,16 @@ textarea{font:inherit;font-size:16px;min-height:72px;border:1.5px solid var(--li
     </details>
     <details class="sec" id="lnSec"><summary><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><h2 data-en="LINE alerts for family">แจ้ง LINE ครอบครัว</h2></summary>
     <div class="card">
-      <p style="margin-top:0" data-en="Family in a LINE group get a message if a dose is not ticked, plus a summary every evening. In the group, type &quot;pair&quot;, then paste the link the bot sends here. Only names, medicine names, times and ticks are sent.">คนในกลุ่ม LINE จะได้ข้อความเมื่อยังไม่ติ๊กกินยา และสรุปทุกเย็น ในกลุ่มพิมพ์ "ผูกแอป" แล้วนำลิงก์ที่บอทส่งมาวางที่นี่ ส่งไปเฉพาะชื่อ ชื่อยา เวลา และการติ๊ก</p>
+      <p style="margin-top:0" data-en="Family in a LINE group get a message if a dose is not ticked, a celebration card when every dose is taken, and an evening summary. In the group, type &quot;pair&quot;, then paste the link the bot sends here. Only names, medicine names, times and ticks are sent.">คนในกลุ่ม LINE จะได้ข้อความเมื่อยังไม่ติ๊กกินยา การ์ดฉลองเมื่อกินครบ และสรุปทุกเย็น ในกลุ่มพิมพ์ "ผูกแอป" แล้วนำลิงก์ที่บอทส่งมาวางที่นี่ ส่งไปเฉพาะชื่อ ชื่อยา เวลา และการติ๊ก</p>
       <div class="row"><input id="lnIn" style="flex:1;min-width:0" placeholder="https://…#pair=ABC123@…" autocomplete="off"><button class="pri" id="lnBtn"><span data-en="Connect">เชื่อม</span></button></div>
-      <div class="row" id="lnOn" hidden><button class="ghost" id="lnOff"><span data-en="Disconnect">เลิกเชื่อม</span></button></div>
+      <div id="lnOn" hidden>
+        <p style="margin-bottom:0;font-weight:700" data-en="What the group gets">กลุ่มจะได้รับ</p>
+        <label class="chk"><input type="checkbox" id="lnMiss"><span data-en="Alert when a dose is not ticked within 1 hour">แจ้งเมื่อเลยเวลายา 1 ชั่วโมงแล้วยังไม่ติ๊ก</span></label>
+        <label class="chk"><input type="checkbox" id="lnCel"><span data-en="Celebration card when all of today's doses are ticked">การ์ดฉลองเมื่อกินยาครบทั้งวัน</span></label>
+        <label class="chk"><input type="checkbox" id="lnSum"><span data-en="Daily summary at">สรุปประจำวัน เวลา</span><select id="lnHour" style="width:auto;min-height:40px"></select></label>
+        <p class="note" style="margin-top:0" data-en="Each message to the group counts once per member against the free 300 a month. A day with the card skips the summary.">ข้อความเข้ากลุ่มนับโควตาฟรี 300 ข้อความ/เดือน ตามจำนวนคนในกลุ่ม วันที่ได้การ์ดฉลองแล้วจะไม่ส่งสรุปซ้ำ</p>
+        <div class="row"><button class="ghost" id="lnOff"><span data-en="Disconnect">เลิกเชื่อม</span></button></div>
+      </div>
       <p class="note" id="lnNote"></p>
     </div>
     </details>
@@ -1232,13 +1239,19 @@ function lineDays(){
 }
 async function lineSync(){
   if(!LN)return;
-  try{const r=await fetch(LN.url+'/sync',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+LN.token},body:JSON.stringify({days:lineDays()})});
+  try{const r=await fetch(LN.url+'/sync',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+LN.token},body:JSON.stringify({days:lineDays(),set:lineSet(),st:Object.fromEntries(ALL.profiles.map(p=>[pname(p).slice(0,20),streak(p.data)]))})});
     if(r.status===401){LN=null;localStorage.removeItem('medline');lineUI(tr('กลุ่ม LINE ยกเลิกการเชื่อมแล้ว','The LINE group disconnected this phone'));return}
     if(r.ok){LN.at=hm(new Date());localStorage.setItem('medline',JSON.stringify(LN));lineUI()}
   }catch(e){} // offline: next save or reopening the app sends it again
 }
+// what the group gets; the server reads it on each sync. Default all on, summary 20:00
+function lineSet(){return {miss:1,sum:1,cel:1,h:20,...(LN&&LN.set)}}
+if(!$('#lnHour').options.length)for(let h=6;h<24;h++)$('#lnHour').add(new Option(String(h).padStart(2,'0')+':00',h));
+['lnMiss','lnSum','lnCel','lnHour'].forEach(id=>$('#'+id).onchange=()=>{if(!LN)return;
+  LN.set={miss:+$('#lnMiss').checked,sum:+$('#lnSum').checked,cel:+$('#lnCel').checked,h:+$('#lnHour').value};localStorage.setItem('medline',JSON.stringify(LN));lineSoon()});
 function lineUI(msg){
   $('#lnIn').closest('.row').hidden=!!LN;$('#lnOn').hidden=!LN;
+  const ls=lineSet();$('#lnMiss').checked=!!ls.miss;$('#lnSum').checked=!!ls.sum;$('#lnCel').checked=!!ls.cel;$('#lnHour').value=ls.h;
   $('#lnNote').textContent=msg||(LN?tr('เชื่อมกับกลุ่ม LINE แล้ว','Connected to the LINE group')+(LN.at?tr(` · ส่งล่าสุด ${LN.at}`,` · last sent ${LN.at}`):''):'');
 }
 async function linePair(text){
@@ -1247,7 +1260,7 @@ async function linePair(text){
   lineUI(tr('กำลังเชื่อม…','Connecting…'));
   try{const url='https://'+m[2],r=await fetch(url+'/pair',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:m[1]})}),o=await r.json();
     if(!o.token){lineUI(tr('รหัสหมดอายุหรือไม่ถูกต้อง พิมพ์ "ผูกแอป" ในกลุ่มอีกครั้ง','Code expired or wrong. Type "pair" in the group again.'));return}
-    LN={url,token:o.token};localStorage.setItem('medline',JSON.stringify(LN));$('#lnIn').value='';lineUI();lineSync();
+    LN={url,token:o.token,set:LN&&LN.set};localStorage.setItem('medline',JSON.stringify(LN));$('#lnIn').value='';lineUI();lineSync();
   }catch(e){lineUI(tr('เชื่อมไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่','Could not connect. Check the internet and try again.'))}
 }
 $('#lnBtn').onclick=()=>linePair($('#lnIn').value);
