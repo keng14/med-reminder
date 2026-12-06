@@ -295,6 +295,7 @@ textarea{font:inherit;font-size:16px;min-height:72px;border:1.5px solid var(--li
     <div class="card">
       <p style="margin-top:0" data-en="While this page is open, the app beeps, vibrates (Android) and shows a banner at each dose time. Tap “Sound alerts” at the top once first.">ขณะเปิดหน้านี้ไว้ แอปจะส่งเสียง สั่น (Android) และขึ้นแถบเตือนเมื่อถึงเวลา กด “เปิดเสียงเตือน” ด้านบนหนึ่งครั้งก่อน</p>
       <p data-en="When the page is closed or the screen is locked, a web page can't alert you. Add your doses to your phone's calendar: it reminds you every day even with the app closed.">เมื่อปิดหน้านี้หรือล็อกจอ เว็บแจ้งเตือนไม่ได้ ให้เพิ่มเวลากินยาลงปฏิทินในมือถือ ปฏิทินจะเตือนทุกวันแม้ไม่ได้เปิดแอป</p>
+      <label class="chk"><input type="checkbox" id="spkChk"><span data-en="Read medicine names aloud when a reminder sounds">อ่านชื่อยาออกเสียงเมื่อถึงเวลาเตือน</span></label>
       <label class="chk"><input type="checkbox" id="repChk" checked><span data-en="Remind again 15 and 30 minutes later if not ticked">เตือนซ้ำหลัง 15 และ 30 นาที ถ้ายังไม่ติ๊ก</span></label>
       <div class="row"><button class="pri" id="icsBtn"><span data-en="Add to phone calendar (.ics)">เพิ่มลงปฏิทินมือถือ (.ics)</span></button><button class="ghost" id="testBtn"><span data-en="Test sound">ทดสอบเสียง</span></button></div>
       <p class="note" id="icsNote"></p>
@@ -624,6 +625,7 @@ function render(){
     const same=(isDue?due:ds.filter(d=>d.t===pick.t&&!d.taken));
     txt=`<div class="lab">${when}</div><div class="big">${esc(pick.t)}</div><div class="what">${same.map(d=>esc(d.m.name)).join(', ')}</div><div class="sub">${same.length===1?doseText(pick.m):same.length+tr(' รายการ',' medicines')}</div>`;
     if(isDue)acts=`<button data-act="takeAll" data-k="${esc(same.map(d=>d.k).join('|'))}">${CHK}${same.length>1?tr('กินแล้วทั้งหมด','Taken all'):tr('กินแล้ว','Taken')}</button>`;
+    sayNext=sayText(same,pick.t,isDue);acts+=`<button data-act="speak">${SPK}${tr('ฟังเสียง','Listen')}</button>`;
   }else txt=`<div class="lab">${tr('วันนี้','Today')}</div><div class="what" style="font-size:22px;margin:6px 0">${done===ds.length?tr('กินยาครบทุกมื้อแล้ว เก่งมาก','All doses taken. Well done!'):tr('ไม่มียาที่ต้องกินอีกวันนี้','No more doses today')}</div><div class="sub">${ds.length-done?tr('มี '+(ds.length-done)+' มื้อที่เลยเวลา ติ๊กได้ด้านล่างถ้ากินแล้ว',(ds.length-done)+' missed; tick below if you took them'):tr('พรุ่งนี้เจอกัน','See you tomorrow')}</div>`;
   $('#next').className='next'+(due[0]?' due':'');
   $('#nextText').innerHTML=txt;$('#nextActs').innerHTML=acts;
@@ -923,10 +925,10 @@ $('#fDel').onclick=()=>{
 };
 
 let tt;
-function toast(msg,undo){
+function toast(msg,undo,ms=5000){
   const t=$('#toast');t.innerHTML=`<span></span>${undo?'<button>'+tr('เลิกทำ','Undo')+'</button>':''}`;t.firstChild.textContent=msg;t.hidden=false;
   if(undo)t.querySelector('button').onclick=()=>{undo();t.hidden=true};
-  clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,5000);
+  clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,ms);
 }
 
 /* ---------- clicks ---------- */
@@ -935,6 +937,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.k&&b.classList.contains('tick'))toggle(b.dataset.k,b.getAttribute('aria-pressed')!=='true');
   else if(b.dataset.act==='takeAll'){b.dataset.k.split('|').forEach(k=>{const[pid,kk]=k.includes('~')?k.split('~'):[null,k];const p=pid&&ALL.profiles.find(x=>x.id===pid);toggle(kk,true,p?p.data:S)});hideAlarm()}
   else if(b.dataset.prof){if(b.dataset.prof!==ALL.cur)useProfile(b.dataset.prof)}
+  else if(b.dataset.act==='speak')speak(sayNext);
   else if(b.dataset.act==='padd')openProfile();
   else if(b.dataset.act==='pedit')openProfile(prof());
   else if(b.dataset.act==='add'){e.preventDefault();location.hash='meds';openForm()}
@@ -990,7 +993,7 @@ function check(){
   a.innerHTML=`<b>${late>=15?tr(`เตือนซ้ำ: ยังไม่ได้ติ๊ก (เลยมา ${late} นาที)`,`Reminder: not ticked yet (${late} min late)`):tr('ถึงเวลากินยา','Time for your medicine')} ${esc(due[0].t)}</b><div>${due.map(d=>`<div class="nm" style="margin-top:8px">${mark(d.m)}<span>${multi()?`<span class="who">${esc(pname(d.p))}</span>`:''}${esc(d.m.name)} · ${doseText(d.m)}${d.m.note?'<br><small>'+esc(d.m.note)+'</small>':''}</span></div>`).join('')}</div><div class="row"><button data-act="takeAll" data-k="${esc(due.map(id).join('|'))}">${CHK}${tr('กินแล้ว','Taken')}</button><button class="soft" id="snz">${tr('เตือนอีกใน 10 นาที','Remind me in 10 min')}</button></div>`;
   a.hidden=false;
   $('#snz').onclick=()=>{due.forEach(d=>{snooze[id(d)]=Date.now()+600000;alerted.delete(ak(d))});hideAlarm()};
-  beep();clearInterval(ring);ring=setInterval(beep,20000);setTimeout(()=>{clearInterval(ring)},180000);
+  beep();if(spkOn())speak(sayText(due,due[0].t,true));clearInterval(ring);ring=setInterval(beep,20000);setTimeout(()=>{clearInterval(ring)},180000);
   try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){}
   try{if('Notification' in window&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>r.showNotification(tr('ถึงเวลากินยา','Time for your medicine'),{body:due.map(d=>(multi()?pname(d.p)+': ':'')+d.m.name).join(', '),icon:'icon-192.png',tag:'dose',renotify:true,vibrate:[400,200,400]}))}catch(e){}
 }
@@ -1043,6 +1046,33 @@ $('#icsBtn').onclick=async()=>{
   catch(e){note.textContent=fileErr(e)}
 };
 $('#repChk').onchange=e=>{S.repeat=e.target.checked;save()};
+
+/* ---------- voice readout (Web Speech API, on-device voices only) ---------- */
+const SPK='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg>';
+let sayNext='';
+const spkOn=()=>{try{return localStorage.getItem('medspeak')==='1'}catch(e){return false}};
+$('#spkChk').checked=spkOn();
+$('#spkChk').onchange=e=>{try{localStorage.setItem('medspeak',e.target.checked?'1':'0')}catch(x){}if(e.target.checked)speak(sayNext||tr('เปิดเสียงพูดแล้ว','Voice readout is on'))};
+// 08:30 -> "8 นาฬิกา 30 นาที": Thai voices read "08:30" unevenly
+function sayText(list,t,isDue){
+  const [h,mi]=t.split(':').map(Number);
+  const when=lang==='en'?(isDue?'Time for your medicine. ':'Next, at '+t+'. '):(isDue?'ถึงเวลากินยาแล้ว ':'')+'ยามื้อ '+h+' นาฬิกา'+(mi?' '+mi+' นาที':'')+' ';
+  return when+list.map(d=>(multi()&&d.p?pname(d.p)+', ':'')+d.m.name+' '+(d.m.amt||'1')+' '+uL(d.m.unit||'เม็ด')+(d.m.meal?' '+mL(d.m.meal):'')).join(lang==='en'?'. ':' , ');
+}
+const NOTH='ไม่พบเสียงภาษาไทยในเครื่องนี้ ติดตั้งได้ที่ การตั้งค่า > ภาษา > เสียงอ่านข้อความ (Text-to-speech) แล้วเพิ่มภาษาไทย';
+function speak(text){
+  const ss=window.speechSynthesis;if(!text)return;
+  if(!ss||!window.SpeechSynthesisUtterance){toast(tr('เครื่องหรือเบราว์เซอร์นี้อ่านออกเสียงไม่ได้','This browser cannot read aloud'),null,9000);return}
+  const th=lang!=='en';let done=false;
+  const go=()=>{if(done)return;done=true;
+    const vs=ss.getVoices(),v=vs.find(v=>v.lang.toLowerCase().startsWith(th?'th':'en'));
+    if(th&&vs.length&&!v){toast(NOTH,null,12000);return}
+    const u=new SpeechSynthesisUtterance(text);u.lang=th?'th-TH':'en-GB';if(v)u.voice=v;u.rate=.85;
+    u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')toast(th?NOTH:'Could not read aloud on this device',null,12000)};
+    ss.cancel();ss.speak(u)};
+  // voices load asynchronously on first use in Chrome
+  if(ss.getVoices().length)go();else{ss.addEventListener('voiceschanged',go,{once:true});setTimeout(go,1200)}
+}
 
 /* ---------- backup / restore ---------- */
 $('#bkBtn').onclick=async()=>{
