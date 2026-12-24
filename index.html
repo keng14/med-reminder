@@ -245,6 +245,15 @@ dialog.full{width:100vw;max-width:560px;height:100dvh;max-height:100dvh;margin:a
 .ec ul{margin:4px 0 0;padding-left:1.2em}
 .ec .ed{display:grid;gap:12px}
 textarea{font:inherit;font-size:16px;min-height:72px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink);width:100%;resize:vertical}
+.vbtn{width:100%;margin-top:14px;min-height:64px;font-size:19px;border-radius:18px}.vbtn .ic{width:28px;height:28px}
+.mic{width:96px;height:96px;border-radius:50%;padding:0;margin:0 auto}.mic .ic{width:44px;height:44px}
+.mic[aria-pressed=true]{background:var(--now);animation:mic 1.2s ease-in-out infinite}
+@keyframes mic{50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--now) 25%,transparent)}}
+#mMsg{margin:0;text-align:center;font-size:19px;font-weight:600;min-height:1.6em;overflow-wrap:anywhere}
+#mConf .day{margin-bottom:12px}#mConf .day li{grid-template-columns:64px minmax(0,1fr)}
+#mConf button{min-height:60px;font-size:18px;flex:1 0 130px}
+.vcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vcs button{min-height:56px;padding:6px 10px;line-height:1.3}
+@media(prefers-reduced-motion:reduce){.mic[aria-pressed=true]{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -276,6 +285,7 @@ textarea{font:inherit;font-size:16px;min-height:72px;border:1.5px solid var(--li
   </nav>
 
   <section id="v-today">
+    <button class="pri vbtn" id="vcBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></svg><span data-en="Voice commands">สั่งด้วยเสียง</span></button>
     <div id="apptSoon"></div>
     <div id="refill"></div>
     <div id="day"></div>
@@ -414,9 +424,24 @@ textarea{font:inherit;font-size:16px;min-height:72px;border:1.5px solid var(--li
   <div class="row"><button class="ghost" id="aNo"><span data-en="Cancel">ยกเลิก</span></button><button class="pri" id="aYes"><span data-en="Save">บันทึก</span></button></div></div>
 </div></dialog>
 <dialog id="eDlg" class="full"><div class="ec" id="eBody"></div></dialog>
+<dialog id="mDlg" aria-labelledby="mTitle"><div class="gd">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0" id="mTitle" data-en="Voice commands">สั่งด้วยเสียง</h2><button class="ghost sq" id="mX" aria-label="ปิด" data-en-aria="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="mPriv" class="card" style="margin:0"><p style="margin-top:0" data-en="To turn speech into text, your phone or browser may send your voice to its maker (such as Google or Apple), so it usually needs internet. This app never records or keeps your voice.">การแปลงเสียงเป็นข้อความ มือถือหรือเบราว์เซอร์อาจส่งเสียงไปที่ผู้ให้บริการ เช่น Google หรือ Apple จึงมักต้องต่อเน็ต แอปนี้ไม่บันทึกและไม่เก็บเสียงของคุณ</p>
+    <button class="pri" id="mOk" style="width:100%;min-height:56px"><span data-en="OK, use the microphone">ตกลง ใช้ไมค์</span></button></div>
+  <button class="pri mic" id="mMic" aria-pressed="false" aria-label="แตะแล้วพูด" data-en-aria="Tap and speak"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></svg></button>
+  <p id="mMsg" role="status"></p>
+  <div id="mConf" hidden></div>
+  <div class="vcs" role="group" aria-label="คำสั่งที่ใช้ได้" data-en-aria="Available commands">
+    <button class="ghost" data-vc="take"><span data-en="I took my medicine">กินยาแล้ว</span></button>
+    <button class="ghost" data-vc="next"><span data-en="What is my next dose?">มื้อต่อไปกินอะไร</span></button>
+    <button class="ghost" data-vc="status"><span data-en="Have I taken everything today?">วันนี้กินครบหรือยัง</span></button>
+    <button class="ghost" data-vc="sos"><span data-en="Open emergency card">เปิดการ์ดฉุกเฉิน</span></button></div>
+  <label><span data-en="Or type here, or tap the microphone on your keyboard">หรือพิมพ์ที่นี่ หรือกดไมค์บนคีย์บอร์ดแล้วพูด</span>
+    <span style="display:flex;gap:8px"><input id="mIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="เช่น กินยาแล้ว" data-en-ph="e.g. I took my medicine"><button class="pri" id="mSend"><span data-en="Send">ส่ง</span></button></span></label>
+</div></dialog>
 <dialog id="guide">
   <div class="gd">
-    <h2 style="margin:0" data-en="How to use, in 7 steps">วิธีใช้ 7 ขั้นตอน</h2>
+    <h2 style="margin:0" data-en="How to use, in 8 steps">วิธีใช้ 8 ขั้นตอน</h2>
     <ol class="steps">
       <li data-en="Go to “My meds” → “Add medicine”. Enter the name, amount and the times you take it.">ไปที่ “ยาของฉัน” → “เพิ่มยา” ใส่ชื่อยา จำนวน และเวลาที่ต้องกิน</li>
       <li data-en="Tap “Sound alerts” at the top and keep this page open. At each dose time it beeps and shows a banner.">กด “เปิดเสียงเตือน” ด้านบน แล้วเปิดหน้านี้ค้างไว้ เมื่อถึงเวลาจะมีเสียงและแถบเตือน</li>
@@ -425,6 +450,7 @@ textarea{font:inherit;font-size:16px;min-height:72px;border:1.5px solid var(--li
       <li data-en="Caring for parents? Tap “Add person” at the top to give each person their own medicines, history and medals. Alerts show whose medicine it is.">ดูแลยาพ่อแม่: กด “เพิ่มคน” ด้านบน แต่ละคนมีรายการยา ประวัติ และเหรียญของตัวเอง ตอนเตือนจะบอกว่าเป็นยาของใคร</li>
       <li data-en="Install: on Android Chrome tap ⋮ → “Install app”. On iPhone Safari tap Share → “Add to Home Screen”. It then works without internet.">ติดตั้ง: Android (Chrome) กด ⋮ → “ติดตั้งแอป” ส่วน iPhone (Safari) กดปุ่มแชร์ → “เพิ่มไปยังหน้าจอโฮม” แล้วใช้ได้แม้ไม่มีเน็ต</li>
       <li data-en="Let family know: on “Today”, tap “Send today's summary to family on LINE”.">ให้ครอบครัวรู้: ในหน้า “วันนี้” กด “ส่งสรุปวันนี้ให้ครอบครัวทาง LINE”</li>
+      <li data-en="Prefer to talk? On “Today”, tap “Voice commands” and say “I took my medicine”. The app reads the names back and saves only after you confirm.">ไม่ถนัดกด: ในหน้า “วันนี้” แตะ “สั่งด้วยเสียง” แล้วพูดว่า “กินยาแล้ว” แอปจะอ่านชื่อยาทวน และบันทึกเมื่อกดยืนยันเท่านั้น</li>
     </ol>
     <button class="pri" id="gOk" style="width:100%"><span data-en="Got it">เข้าใจแล้ว</span></button>
   </div>
@@ -1054,25 +1080,118 @@ const spkOn=()=>{try{return localStorage.getItem('medspeak')==='1'}catch(e){retu
 $('#spkChk').checked=spkOn();
 $('#spkChk').onchange=e=>{try{localStorage.setItem('medspeak',e.target.checked?'1':'0')}catch(x){}if(e.target.checked)speak(sayNext||tr('เปิดเสียงพูดแล้ว','Voice readout is on'))};
 // 08:30 -> "8 นาฬิกา 30 นาที": Thai voices read "08:30" unevenly
+const sayWhen=t=>{const[h,mi]=t.split(':').map(Number);return lang==='en'?'at '+t+'. ':'ยามื้อ '+h+' นาฬิกา'+(mi?' '+mi+' นาที':'')+' '};
 function sayText(list,t,isDue){
-  const [h,mi]=t.split(':').map(Number);
-  const when=lang==='en'?(isDue?'Time for your medicine. ':'Next, at '+t+'. '):(isDue?'ถึงเวลากินยาแล้ว ':'')+'ยามื้อ '+h+' นาฬิกา'+(mi?' '+mi+' นาที':'')+' ';
-  return when+list.map(d=>(multi()&&d.p?pname(d.p)+', ':'')+d.m.name+' '+(d.m.amt||'1')+' '+uL(d.m.unit||'เม็ด')+(d.m.meal?' '+mL(d.m.meal):'')).join(lang==='en'?'. ':' , ');
+  return (lang==='en'?(isDue?'Time for your medicine. ':'Next, '+sayWhen(t)):(isDue?'ถึงเวลากินยาแล้ว ':'')+sayWhen(t))+sayList(list);
+}
+function sayList(list){
+  return list.map(d=>(multi()&&d.p?pname(d.p)+', ':'')+d.m.name+' '+(d.m.amt||'1')+' '+uL(d.m.unit||'เม็ด')+(d.m.meal?' '+mL(d.m.meal):'')).join(lang==='en'?'. ':' , ');
 }
 const NOTH='ไม่พบเสียงภาษาไทยในเครื่องนี้ ติดตั้งได้ที่ การตั้งค่า > ภาษา > เสียงอ่านข้อความ (Text-to-speech) แล้วเพิ่มภาษาไทย';
-function speak(text){
+// after: optional, runs once when speech ends or cannot start
+function speak(text,after=()=>{}){
   const ss=window.speechSynthesis;if(!text)return;
-  if(!ss||!window.SpeechSynthesisUtterance){toast(tr('เครื่องหรือเบราว์เซอร์นี้อ่านออกเสียงไม่ได้','This browser cannot read aloud'),null,9000);return}
+  if(!ss||!window.SpeechSynthesisUtterance){after();toast(tr('เครื่องหรือเบราว์เซอร์นี้อ่านออกเสียงไม่ได้','This browser cannot read aloud'),null,9000);return}
   const th=lang!=='en';let done=false;
   const go=()=>{if(done)return;done=true;
     const vs=ss.getVoices(),v=vs.find(v=>v.lang.toLowerCase().startsWith(th?'th':'en'));
-    if(th&&vs.length&&!v){toast(NOTH,null,12000);return}
+    if(th&&vs.length&&!v){after();toast(NOTH,null,12000);return}
     const u=new SpeechSynthesisUtterance(text);u.lang=th?'th-TH':'en-GB';if(v)u.voice=v;u.rate=.85;
-    u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')toast(th?NOTH:'Could not read aloud on this device',null,12000)};
+    u.onend=after;
+    u.onerror=e=>{after();if(e.error!=='interrupted'&&e.error!=='canceled')toast(th?NOTH:'Could not read aloud on this device',null,12000)};
     ss.cancel();ss.speak(u)};
   // voices load asynchronously on first use in Chrome
   if(ss.getVoices().length)go();else{ss.addEventListener('voiceschanged',go,{once:true});setTimeout(go,1200)}
 }
+
+/* ---------- voice commands: microphone, typed / keyboard dictation, or tap ---------- */
+const REC=window.SpeechRecognition||window.webkitSpeechRecognition;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+// Questions and "not yet" are tested before "taken", so only a plain statement can lead to a save.
+function vParse(s){
+  s=s.toLowerCase().replace(/\s+/g,'');
+  if(/ฉุกเฉิน|ช่วยด้วย|sos|emergency/.test(s))return'sos';
+  if(/ต่อไป|ถัดไป|อะไร|กี่โมง|เมื่อไ|เมื่อไร|next|what|when/.test(s))return'next';
+  if(/ครบ|ยัง|ไม่|ไหม|มั้ย|เปล่า|everything|haven|havei|didi|did|not|n['’]t/.test(s))return'status';
+  if(/(กิน|ทาน).*(แล้ว|เสร็จ|เรียบร้อย)|took|taken/.test(s))return'take';
+  return'';
+}
+console.assert([['กินยาแล้วค่ะ','take'],['ทานยาเรียบร้อย','take'],['I took my medicine','take'],['กินยาแล้วหรือยัง','status'],['ยังไม่ได้กินยา','status'],['ไม่ได้กินแล้ว','status'],["I haven't taken it",'status'],['วันนี้กินครบหรือยัง','status'],['มื้อต่อไปกินอะไร','next'],['เปิดการ์ดฉุกเฉิน','sos'],['สวัสดี','']].every(([t,c])=>vParse(t)===c),'vParse');
+let rec=null,recT=0;
+const MICMSG=()=>REC?tr('แตะไมค์แล้วพูด หรือเลือกคำสั่งด้านล่าง','Tap the microphone and speak, or pick a command below'):KBD();
+const KBD=()=>tr('แตะช่องพิมพ์ด้านล่าง แล้วกดไมค์บนคีย์บอร์ดเพื่อพูด หรือเลือกคำสั่ง','Tap the box below and use the microphone on your keyboard, or pick a command');
+const vMsg=t=>{$('#mMsg').textContent=t};
+function vStop(){clearTimeout(recT);const r=rec;rec=null;$('#mMic').setAttribute('aria-pressed',false);if(r)try{r.abort()}catch(e){}}
+function vHush(){try{speechSynthesis.cancel()}catch(e){}}
+function vSay(t){vMsg(t);speak(t)}
+function vConfClear(){$('#mConf').hidden=true;$('#mConf').innerHTML=''}
+function vListen(){
+  if(rec){vStop();vMsg(MICMSG());return}
+  vHush();vConfClear();
+  const r=rec=new REC();let heard='',ran=false,begun=false;
+  r.lang=lang==='en'?'en-US':'th-TH';r.interimResults=true;r.maxAlternatives=3;
+  const fail=m=>{if(rec!==r)return;vStop();vMsg(m)};
+  const deaf=()=>fail(tr('ไมค์ไม่ได้ยินเสียง ','The microphone heard nothing. ')+KBD());
+  const wait=ms=>{clearTimeout(recT);recT=setTimeout(deaf,ms)};
+  const run=a=>{if(ran||rec!==r)return;ran=true;vStop();vRun(a.find(vParse)||a[0])};
+  r.onstart=()=>{if(rec===r){vMsg(tr('กำลังฟัง… พูดได้เลย','Listening… speak now'));wait(8000)}};
+  r.onspeechstart=()=>{if(rec===r)wait(15000)};
+  r.onresult=e=>{if(rec!==r)return;const x=e.results[e.results.length-1];heard=x[0].transcript;vMsg('“'+heard+'”');wait(8000);if(x.isFinal)run([...x].map(a=>a.transcript))};
+  r.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed')fail(tr('ยังไม่ได้อนุญาตให้ใช้ไมค์ เปิดได้ในการตั้งค่าของเบราว์เซอร์ ','The microphone is not allowed. Turn it on in browser settings. ')+KBD());
+    else if(e.error==='network')fail(tr('ต้องต่ออินเทอร์เน็ตเพื่อใช้ไมค์ ','The microphone needs internet. ')+tr('เลือกคำสั่งด้านล่างได้เลย','Pick a command below'));
+    else if(!heard)deaf()};
+  r.onend=()=>{if(rec===r)heard?run([heard]):deaf()};
+  const go=()=>{if(begun||rec!==r)return;begun=true;try{r.start();wait(20000)}catch(e){deaf()}}; // 20 s leaves time for the permission prompt
+  $('#mMic').setAttribute('aria-pressed',true);
+  // iOS 27: a second session is often silent unless a short phrase is spoken first (webkit.org/b/321436)
+  if(IOS){vMsg(tr('รอสักครู่…','One moment…'));speak(tr('พูดได้เลย','Speak now'),go);recT=setTimeout(go,4000)}
+  else go();
+}
+function vRun(text,cmd=vParse(text)){
+  vStop();vHush();vConfClear();
+  const key=dkey(new Date()),ds=dosesFor(key),left=ds.filter(d=>!d.taken),is=s=>left.filter(d=>status(d,true)===s);
+  const due=is('due'),miss=is('miss'),up=is('up'),who=multi()?pname(prof())+': ':'';
+  const byTime=l=>[...new Set(l.map(d=>d.t))].map(t=>sayWhen(t)+sayList(l.filter(d=>d.t===t))).join(lang==='en'?'. ':' , ');
+  const next=up.filter(d=>d.t===up[0].t),nextSay=()=>sayText(next,next[0].t,false);
+  if(cmd==='sos'){$('#mDlg').close();$('#sosBtn').click();speak(tr('เปิดการ์ดฉุกเฉินแล้ว','Emergency card is open'));return}
+  if(!cmd){vSay((text?tr(`ได้ยินว่า “${text}” `,`I heard “${text}”. `):'')+tr('ยังไม่เข้าใจ ลองพูดว่า กินยาแล้ว หรือเลือกคำสั่งด้านล่าง','I did not understand. Say “I took my medicine”, or pick a command below'));return}
+  if(!ds.length){vSay(who+tr('วันนี้ไม่มียาที่ต้องกินตามเวลา','No scheduled doses today'));return}
+  if(!left.length){vSay(who+tr('วันนี้กินยาครบทุกรายการแล้ว เก่งมาก','All of today’s doses are taken. Well done!'));return}
+  if(cmd==='next'){
+    vSay(who+(due.length?tr('ถึงเวลากินยาแล้ว ','Time for your medicine, ')+byTime(due):next.length?nextSay():tr(`วันนี้ไม่มีมื้อต่อไปแล้ว แต่มี ${miss.length} รายการที่ยังไม่ได้ติ๊ก `,`No more doses today, but ${miss.length} not ticked: `)+byTime(miss)));return}
+  if(cmd==='status'){
+    vSay(who+tr(`ยังไม่ครบ กินแล้ว ${ds.length-left.length} จาก ${ds.length} รายการ ที่เหลือคือ `,`Not yet. ${ds.length-left.length} of ${ds.length} taken. Still to take: `)+byTime(left));return}
+  const c=due.length?due:miss.filter(d=>d.t===miss[miss.length-1].t);
+  if(!c.length){vSay(who+tr('ยังไม่ถึงเวลากินยา จึงยังไม่บันทึก ','It is not time yet, so nothing was saved. ')+nextSay());return}
+  $('#mConf').innerHTML=`<ul class="day">${c.map(d=>`<li><span class="t">${esc(d.t)}</span><div><div class="nm">${mark(d.m)}${esc(d.m.name)}</div><div class="meta">${doseText(d.m)}</div></div></li>`).join('')}</ul><div class="row"><button class="pri" id="mYes">${CHK}${tr('ใช่ กินแล้ว','Yes, taken')}</button><button class="ghost" id="mNo">${tr('ไม่ใช่','No')}</button></div>`;
+  $('#mConf').hidden=false;
+  $('#mYes').onclick=()=>{
+    vHush();$('#mDlg').close();
+    if(dkey(new Date())!==key)return; // left open past midnight: the list is yesterday's
+    const P=S;c.forEach(d=>toggle(d.k,true,P));hideAlarm();
+    const t=tr('บันทึกว่ากินยาแล้ว','Saved as taken');toast(t,()=>c.forEach(d=>toggle(d.k,false,P)),8000);speak(t)};
+  $('#mNo').onclick=()=>{vHush();vConfClear();vSay(tr('ยังไม่ได้บันทึก','Nothing was saved'))};
+  vSay(who+byTime(c)+tr(' กินแล้วใช่ไหม กดยืนยันเพื่อบันทึก','. Did you take this? Tap yes to save'));
+  $('#mYes').focus();
+}
+function vOpen(){
+  let ok=false;try{ok=localStorage.getItem('medmic')==='1'}catch(e){}
+  vConfClear();$('#mIn').value='';$('#mPriv').hidden=ok||!REC;$('#mMic').hidden=!ok||!REC;
+  vMsg(ok||!REC?MICMSG():'');$('#mDlg').showModal();if(ok&&REC)vListen();
+}
+$('#vcBtn').onclick=vOpen;
+$('#mOk').onclick=()=>{try{localStorage.setItem('medmic','1')}catch(e){}$('#mPriv').hidden=true;$('#mMic').hidden=false;$('#mMic').focus();vListen()};
+$('#mMic').onclick=vListen;
+$('#mX').onclick=()=>{vHush();$('#mDlg').close()};
+$('#mDlg').addEventListener('cancel',vHush);
+$('#mDlg').addEventListener('close',vStop);
+$('#mDlg').addEventListener('click',e=>{const b=e.target.closest('[data-vc]');if(b)vRun('',b.dataset.vc)});
+const vSend=()=>{const t=$('#mIn').value.trim();if(t){$('#mIn').value='';vRun(t)}};
+$('#mSend').onclick=vSend;
+$('#mIn').onfocus=()=>{if(rec){vStop();vMsg(MICMSG())}};
+$('#mIn').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();vSend()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec){vStop();vMsg(MICMSG())}});
 
 /* ---------- backup / restore ---------- */
 $('#bkBtn').onclick=async()=>{
