@@ -75,7 +75,7 @@ HTTPClient http;
 
 bool boxAlert[4] = {false, false, false, false};
 String idToken = "";
-unsigned long tokenAt = 0, lastPoll = 0, blinkTimer = 0, takenAt = 0;
+unsigned long tokenAt = 0, badLoginAt = 0, lastPoll = 0, blinkTimer = 0, takenAt = 0;
 bool ledState = false, online = false;
 String line1 = "", line2 = "";
 volatile bool pressed = false; // interrupt: a short press is not lost while a request is running
@@ -121,11 +121,19 @@ int request(const char* method, String url, String body, String& out) {
 
 bool signIn() {
   if (idToken.length() && millis() - tokenAt < 50UL * 60000UL) return true; // tokens last 1 hour
+  if (badLoginAt && millis() - badLoginAt < 30000) return false; // do not hammer Firebase with a wrong password
+  badLoginAt = 0;
   String out;
   int code = request("POST", String("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=") + API_KEY,
     "{\"email\":" + quoted(email) + ",\"password\":" + quoted(password) + ",\"returnSecureToken\":true}", out);
   int k = out.indexOf("\"idToken\"");
-  if (code != 200 || k < 0) { Serial.printf("Sign-in failed: %d\n", code); idToken = ""; return false; }
+  if (code != 200 || k < 0) { 
+    int m = out.indexOf("\"message\""), e = out.indexOf('\n', m);
+    Serial.printf("Sign-in failed: %d %s\n", code, m < 0 ? "no connection, retrying" : out.substring(m, e).c_str());
+    if (code == 400) { badLoginAt = millis(); Serial.println("Check API_KEY and Email/Password sign-in. Restart to type the account again."); }
+    idToken = "";
+    return false;
+  }
   int a = out.indexOf('"', out.indexOf(':', k)) + 1;
   idToken = out.substring(a, out.indexOf('"', a));
   tokenAt = millis();
@@ -174,7 +182,7 @@ void updateLcd() {
     for (int i = 0; i < 4; i++) if (boxAlert[i]) boxes += " " + String(i + 1);
     show(String(clk) + meal, "TAKE BOX" + boxes); // 8 + 8 characters fits all four boxes
   } else if (takenAt && millis() - takenAt < 3000) show("Taken!", "Thank you");
-  else show(String(clk) + meal, online ? "Pill box ready" : "No connection");
+  else show(String(clk) + meal, online ? "Pill box ready" : badLoginAt ? "Login failed" : "No connection");
 }
 
 void setup() {
