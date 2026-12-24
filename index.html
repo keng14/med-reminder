@@ -244,6 +244,11 @@ dialog.full{width:100vw;max-width:560px;height:100dvh;max-height:100dvh;margin:a
 .ec .call.red{background:#c9302c}
 .ec ul{margin:4px 0 0;padding-left:1.2em}
 .ec .ed{display:grid;gap:12px}
+#pbForm{display:grid;gap:12px}#pbForm p,#pbForm .row{margin:0}
+.pb{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 10px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.pb i{width:20px;height:20px;border-radius:50%;background:var(--c);opacity:.35;margin-bottom:12px}
+.pb.on i{opacity:1;box-shadow:0 0 12px 3px var(--c)}
+.pb small{grid-column:2/-1}.pb.on small{font-weight:700;color:var(--nowt)}
 textarea{font:inherit;font-size:16px;min-height:72px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink);width:100%;resize:vertical}
 .vbtn{width:100%;margin-top:14px;min-height:64px;font-size:19px;border-radius:18px}.vbtn .ic{width:28px;height:28px}
 .mic{width:96px;height:96px;border-radius:50%;padding:0;margin:0 auto}.mic .ic{width:44px;height:44px}
@@ -332,6 +337,23 @@ textarea{font:inherit;font-size:16px;min-height:72px;border:1.5px solid var(--li
         <div class="row"><button class="ghost" id="lnOff"><span data-en="Disconnect">เลิกเชื่อม</span></button></div>
       </div>
       <p class="note" id="lnNote"></p>
+    </div>
+    </details>
+    <details class="sec" id="pbSec"><summary><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg><h2 data-en="Smart pill box">กล่องยาอัจฉริยะ</h2></summary>
+    <div class="card">
+      <p style="margin-top:0" data-en="Put one medicine in each box. When its dose is due, that box lights up; medicines due together light together. Pressing the button on the box ticks the doses here. Only the on/off state of each box is sent, never medicine names. The app must be open to light the box.">ใส่ยากล่องละ 1 ตัว ถึงเวลายาตัวไหน ไฟกล่องนั้นจะติด ถ้าถึงเวลาพร้อมกันไฟจะติดพร้อมกัน กดปุ่มที่กล่องแล้วแอปจะติ๊กว่ากินแล้วให้ ส่งไปเฉพาะสถานะเปิด/ปิดของแต่ละกล่อง ไม่ส่งชื่อยา ต้องเปิดแอปไว้ไฟที่กล่องจึงจะติด</p>
+      <div id="pbForm">
+        <label><span data-en="Paste the whole firebaseConfig">วาง firebaseConfig ทั้งก้อน</span><textarea id="pbCfg" autocomplete="off" spellcheck="false" placeholder="apiKey: &quot;…&quot;, databaseURL: &quot;https://…&quot;"></textarea></label>
+        <label><span data-en="Pill box account email">อีเมลบัญชีกล่องยา</span><input id="pbMail" type="email" autocomplete="off"></label>
+        <label><span data-en="Password (not stored on this device)">รหัสผ่าน (ไม่เก็บไว้ในเครื่อง)</span><input id="pbPw" type="password" autocomplete="off"></label>
+        <p class="note" data-en="Leave email empty only while testing with an open database. Anyone who knows its address could then read it or confirm a dose.">เว้นอีเมลว่างได้เฉพาะตอนทดลองกับฐานข้อมูลที่เปิดสาธารณะ เพราะใครที่รู้ที่อยู่ก็อ่านหรือกดยืนยันแทนได้</p>
+        <div class="row"><button class="pri" id="pbBtn"><span data-en="Connect">เชื่อม</span></button></div>
+      </div>
+      <div id="pbOn" hidden>
+        <div id="pbRows"></div>
+        <div class="row"><button class="soft" id="pbAm"><span data-en="Test the morning boxes together">ทดสอบมื้อเช้าพร้อมกัน</span></button><button class="ghost" id="pbOff"><span data-en="Disconnect">เลิกเชื่อม</span></button></div>
+      </div>
+      <p class="note" id="pbNote" role="status"></p>
     </div>
     </details>
   </section>
@@ -560,8 +582,8 @@ const mealCls=v=>/หลัง|พร้อม/.test(v)?'after':/นอน/.test
 const doseText=m=>esc(m.amt||'1')+' '+esc(uL(m.unit||'เม็ด'))+(m.meal?` <span class="mb ${mealCls(m.meal)}">${esc(mL(m.meal))}</span>`:'');
 const noteText=m=>m.note?`<div class="mnote">${esc(m.note)}</div>`:'';
 
-function toggle(k,on,P=S){
-  const key=dkey(new Date()),L=P.log[key]||(P.log[key]={});
+function toggle(k,on,P=S,key=dkey(new Date())){
+  const L=P.log[key]||(P.log[key]={});
   const allBefore=allTaken(key,P);
   const m=P.meds.find(x=>x.id===k.split('@')[0]);
   const amt=parseFloat(m&&m.amt)||1;
@@ -571,7 +593,7 @@ function toggle(k,on,P=S){
   const cut=new Date();cut.setDate(cut.getDate()-400);const ck=dkey(cut);
   for(const x in P.log)if(x<ck)delete P.log[x];
   save();render();
-  if(on&&!allBefore&&allTaken(key,P))celebrate(P);
+  if(on&&!allBefore&&key===dkey(new Date())&&allTaken(key,P))celebrate(P);
 }
 
 /* ---------- celebration when every dose of the day is ticked ---------- */
@@ -670,7 +692,7 @@ function render(){
   $('#day').innerHTML=ds.length?PARTS.map(([id,from,name],i)=>{const g=ds.filter(d=>mins(d.t)>=from&&(i===3||mins(d.t)<PARTS[i+1][1]));if(!g.length)return'';
     return `<details class="grp" data-g="${id}"${closedG.has(id)?'':' open'}><summary>${CHEV}<h3>${name}</h3><span class="gc">${g.filter(d=>d.taken).length}/${g.length}</span></summary><ul class="day">${g.map(row).join('')}</ul></details>`}).join('')
     :`<p class="note">${S.meds.length?tr('วันนี้ไม่มียาที่ต้องกินตามเวลา','No scheduled doses today'):tr('ยังไม่มียาในรายการ ไปที่แท็บ “ยาของฉัน” เพื่อเพิ่ม','No medicines yet. Go to “My meds” to add one.')}</p>`;
-  renderRefill();renderPrn();renderAppts();renderVitals();
+  renderRefill();renderPrn();renderAppts();renderVitals();boxTick();
 
   // meds list
   $('#meds').innerHTML=S.meds.length?S.meds.map(m=>{
@@ -1417,6 +1439,145 @@ $('#lnOff').onclick=async()=>{if(!LN)return;const o=LN;LN=null;localStorage.remo
 if(/#pair=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+'#meds');dispatchEvent(new Event('hashchange'));$('#lnSec').open=true;linePair(h)}
 lineUI();lineSync();addEventListener('online',lineSync);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')lineSync()});
+
+/* ---------- smart pill box: pill_box/box_1..4/alert in Firebase Realtime Database, over REST so no SDK is needed ---------- */
+// Each box holds one medicine. PB = {url,key,rt,pid,map[4],on}. on[i]={d,k,ok,test}: the doses box i is lit for;
+// ok once the database confirmed the light; test = end time of a test light, which never ticks a dose.
+// Kept in localStorage so a press made while the app was closed is still recorded.
+var PB=null,pbES=null,pbLive=false,pbCur={},pbWait={},pbTok=null,pbSeen=0,pbMsg='';
+try{PB=JSON.parse(localStorage.getItem('medbox')||'null')}catch(e){}
+function pbStore(){try{PB?localStorage.setItem('medbox',JSON.stringify(PB)):localStorage.removeItem('medbox')}catch(e){}}
+function pbOwner(){return ALL.profiles.find(p=>p.id===PB.pid)}
+function pbDue(i){
+  const P=pbOwner(),to=PB.map[i-1];if(!P||!to)return[];
+  return dosesFor(dkey(new Date()),P.data).filter(d=>d.m.id===to&&status(d,true)==='due').map(d=>d.k);
+}
+async function pbAuth(){
+  if(!PB.rt)return'';
+  if(!pbTok||pbTok.exp<Date.now()+60000){
+    const cfg=PB,r=await fetch('https://securetoken.googleapis.com/v1/token?key='+cfg.key,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:cfg.rt})}),o=await r.json();
+    if(PB!==cfg)throw 0;
+    if(!o.id_token)throw tr('การเข้าสู่ระบบหมดอายุ กดเลิกเชื่อมแล้วเชื่อมใหม่','Sign-in expired. Disconnect and connect again.');
+    pbTok={t:o.id_token,exp:Date.now()+o.expires_in*1000};cfg.rt=o.refresh_token;pbStore();
+  }
+  return'?auth='+pbTok.t;
+}
+function pbClose(){if(pbES&&pbES.close)pbES.close();pbES=null;pbLive=false;pbWait={}}
+async function pbOpen(){
+  pbClose();const me=pbES={};
+  try{
+    const q=await pbAuth();if(pbES!==me)return;
+    const es=pbES=new EventSource(PB.url+'/pill_box.json'+q),mine=f=>e=>{if(pbES===es){pbSeen=Date.now();f(e)}};
+    pbSeen=Date.now();
+    es.addEventListener('put',mine(e=>pbEvent(e,false)));es.addEventListener('patch',mine(e=>pbEvent(e,true)));
+    es.addEventListener('keep-alive',mine(()=>{}));
+    const lost=m=>mine(()=>{pbClose();pbMsg=m();pbUI()}); // boxTick reopens within 15 s
+    es.addEventListener('auth_revoked',lost(()=>{pbTok=null;return''}));
+    es.addEventListener('cancel',lost(()=>tr('ฐานข้อมูลไม่อนุญาต ตรวจ Rules','The database refused access. Check its rules.')));
+    es.onerror=lost(()=>tr('ยังติดต่อกล่องยาไม่ได้ จะลองใหม่เอง','Cannot reach the pill box. Retrying.'));
+  }catch(e){if(pbES===me){pbES=null;pbMsg=typeof e==='string'?e:tr('ยังติดต่อกล่องยาไม่ได้ จะลองใหม่เอง','Cannot reach the pill box. Retrying.');pbUI()}}
+}
+// one write per box at a time: wait for its echo, so a quick tick and undo is never mistaken for the button
+const pbHeld=i=>pbWait[i]&&Date.now()-pbWait[i].t<5000;
+function pbEvent(e,patch){
+  const{path,data}=JSON.parse(e.data),hit=[];
+  const see=(i,v)=>{
+    if(!(i>=1&&i<=4))return;
+    if(pbHeld(i)&&v!==pbWait[i].v)return; // older state arriving before the echo of our own write
+    delete pbWait[i];pbCur[i]=v===true;const o=PB.on[i];if(!o)return;
+    if(v===true)o.ok=1;
+    else if(v===false&&o.ok){delete PB.on[i];hit.push([i,o])} // not switched off by us (that deletes on[i] first), so the button was pressed
+  };
+  const put=(p,v)=>{const a=p.split('/').filter(Boolean),i=a[0]&&+a[0].replace('box_','');
+    if(!a.length)for(let n=1;n<5;n++)see(n,v&&v['box_'+n]&&v['box_'+n].alert);
+    else if(a.length===1)see(i,v&&v.alert);
+    else if(a[1]==='alert')see(i,v)};
+  if(patch)for(const k in data)put(path+'/'+k,data[k]);else put(path,data);
+  pbLive=true;pbMsg='';pbStore();
+  for(const[i,o]of hit)pbTaken(i,o);
+  boxTick();
+}
+function pbTaken(i,o){
+  if(o.test){toast(tr(`กล่อง ${i} ตอบกลับแล้ว (ทดสอบ ไม่บันทึกการกินยา)`,`Box ${i} answered (test, nothing recorded)`));return}
+  const P=pbOwner();if(!P)return;
+  const ds=dosesFor(o.d,P.data).filter(d=>o.k.includes(d.k)&&!d.taken);if(!ds.length)return;
+  ds.forEach(d=>toggle(d.k,true,P.data,o.d));
+  const b=$('#alarm [data-act=takeAll]');
+  if(b&&b.dataset.k.split('|').every(x=>{const[pid,k]=x.split('~'),p=ALL.profiles.find(y=>y.id===pid);return p&&(p.data.log[dkey(new Date())]||{})[k]}))hideAlarm();
+  toast(tr(`กดยืนยันที่กล่อง ${i} แล้ว: `,`Confirmed on box ${i}: `)+ds.map(d=>d.m.name).join(', '));
+}
+// one request for all boxes, so boxes due together light together
+async function pbSend(ch){
+  const cfg=PB,ks=Object.keys(ch);if(!ks.length)return;
+  for(const i of ks){pbCur[i]=ch[i];pbWait[i]={v:ch[i],t:Date.now()}}
+  try{const r=await fetch(cfg.url+'/pill_box.json'+await pbAuth(),{method:'PATCH',body:JSON.stringify(Object.fromEntries(ks.map(i=>[`box_${i}/alert`,ch[i]])))});if(!r.ok)throw 0}
+  catch(e){if(PB===cfg)for(const i of ks){pbCur[i]=!ch[i];delete pbWait[i]}} // next boxTick tries again
+}
+function pbTest(list){
+  if(!pbLive){toast(tr('ยังไม่ได้เชื่อมกับกล่องยา','The pill box is not connected yet'));return}
+  const ch={};
+  for(const i of list)if(!pbHeld(i)&&!pbDue(i).length){PB.on[i]={d:dkey(new Date()),k:[],test:Date.now()+60000};ch[i]=true}
+  pbSend(ch);pbStore();pbUI();
+}
+// runs on every render (at least every 15 s): match each box light to the doses due now
+function boxTick(){
+  if(!PB)return;
+  if(!pbES||Date.now()-pbSeen>90000&&pbES.close){pbOpen();pbUI();return} // the server sends keep-alive every 30 s
+  if(pbLive){
+    const d=dkey(new Date()),ch={};
+    for(let i=1;i<5;i++){
+      if(pbHeld(i))continue;
+      const k=pbDue(i),o=PB.on[i];
+      if(k.length){
+        if(pbCur[i]!==true){PB.on[i]={d,k};ch[i]=true}
+        else if(!o||o.d!==d||o.test)PB.on[i]={d,k,ok:o&&o.test?o.ok:1};
+        else o.k=[...new Set([...o.k,...k])];
+      }else if(pbCur[i]===true&&!(o&&o.test>Date.now())){delete PB.on[i];ch[i]=false}
+    }
+    pbSend(ch);
+    pbStore();
+  }
+  pbUI();
+}
+function pbUI(){
+  $('#pbForm').hidden=!!PB;$('#pbOn').hidden=!PB;
+  if(PB){
+    const P=pbOwner(),opts=[['',tr('ไม่ใช้','Not used')],...(P?P.data.meds.filter(m=>!m.prn).map(m=>[m.id,m.name]):[])];
+    const h=PB.map.map((to,n)=>{const on=pbLive&&pbCur[n+1];return `<div class="pb${on?' on':''}" style="--c:${['#ff3b3b','#2fd45a','#3b82f6','#f5c518'][n]}"><i aria-hidden="true"></i><label>${tr('กล่อง','Box')} ${n+1}<select data-box="${n}">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===to?' selected':''}>${esc(t)}</option>`).join('')}</select></label><button class="ghost" data-pbt="${n+1}">${tr('ทดสอบไฟ','Test light')}</button><small>${!pbLive?tr('รอเชื่อมต่อ','Waiting to connect'):on?tr('กำลังแจ้งเตือน (รอกดยืนยัน)','Alerting (waiting for the button)'):tr('ปกติ','Idle')}</small></div>`}).join('');
+    if($('#pbRows').dataset.h!==h){$('#pbRows').innerHTML=h;$('#pbRows').dataset.h=h}
+    if(!pbMsg&&!P){$('#pbNote').textContent=tr('โปรไฟล์ของกล่องนี้ถูกลบแล้ว กดเลิกเชื่อมแล้วเชื่อมใหม่','This box\'s profile was deleted. Disconnect and connect again.');return}
+    $('#pbNote').textContent=pbMsg||(pbLive?tr('เชื่อมกล่องยาแล้ว ใช้กับ ','Pill box connected for ')+pname(P)+(PB.rt?'':tr(' · โหมดทดลอง ไม่มีการล็อกอิน',' · test mode, no sign-in')):tr('กำลังเชื่อม…','Connecting…'));
+  }else $('#pbNote').textContent=pbMsg;
+}
+$('#pbRows').onchange=e=>{PB.map[+e.target.dataset.box]=e.target.value;pbStore();boxTick()};
+$('#pbRows').onclick=e=>{const b=e.target.closest('[data-pbt]');if(b)pbTest([+b.dataset.pbt])};
+$('#pbAm').onclick=()=>{
+  const P=pbOwner(),l=[1,2,3,4].filter(i=>P&&P.data.meds.some(m=>m.id===PB.map[i-1]&&m.times.some(t=>mins(t)<660)));
+  l.length?pbTest(l):toast(tr('ยังไม่มีกล่องที่มียามื้อเช้า','No box holds a morning medicine'));
+};
+$('#pbBtn').onclick=async()=>{
+  const say=t=>{pbMsg=t;pbUI()},c=$('#pbCfg').value,mail=$('#pbMail').value.trim(),pw=$('#pbPw').value;
+  const url=(/https:\/\/[\w.-]+\.(?:firebasedatabase\.app|firebaseio\.com)(?![\w.-])/.exec(c)||[])[0],key=(/apiKey["']?\s*:\s*["']([\w-]+)["']/.exec(c)||[])[1];
+  if(!url||/YOUR_/.test(url))return say(tr('ไม่พบ databaseURL ของโปรเจกต์จริง คัดลอกจาก Firebase Console','No real databaseURL found. Copy it from the Firebase Console.'));
+  if(mail&&(!key||/YOUR_/.test(key)))return say(tr('ไม่พบ apiKey ของโปรเจกต์จริง','No real apiKey found.'));
+  say(tr('กำลังเชื่อม…','Connecting…'));$('#pbBtn').disabled=true;
+  try{
+    let rt='',q='';pbTok=null;
+    if(mail){
+      const o=await(await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+key,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:mail,password:pw,returnSecureToken:true})})).json();
+      if(!o.idToken)return say(tr('เข้าสู่ระบบไม่ได้ ตรวจอีเมล รหัสผ่าน และการเปิดใช้ Email/Password','Sign-in failed. Check the email, password and that Email/Password is enabled.'));
+      rt=o.refreshToken;pbTok={t:o.idToken,exp:Date.now()+o.expiresIn*1000};q='?auth='+o.idToken;
+    }
+    const r=await fetch(url+'/pill_box.json'+q);
+    if(!r.ok)return say(r.status===401||r.status===403?tr('ฐานข้อมูลไม่อนุญาต ตรวจ Rules','The database refused access. Check its rules.'):tr('ไม่พบฐานข้อมูลนี้ ตรวจ databaseURL','Database not found. Check databaseURL.'));
+    PB={url,key:key||'',rt,pid:prof().id,map:[0,1,2,3].map(i=>(S.meds.filter(m=>!m.prn&&!ended(m))[i]||{}).id||''),on:{}};pbCur={};pbMsg='';pbStore();$('#pbPw').value=$('#pbCfg').value='';boxTick();
+  }catch(e){say(tr('เชื่อมไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่','Could not connect. Check the internet and try again.'))}
+  finally{$('#pbBtn').disabled=false}
+};
+$('#pbOff').onclick=()=>{pbClose();PB=null;pbTok=null;pbMsg='';pbStore();pbUI()};
+addEventListener('online',boxTick);
+pbUI();boxTick();
+/* ---------- end smart pill box ---------- */
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 }
