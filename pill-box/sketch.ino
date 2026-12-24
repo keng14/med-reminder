@@ -6,10 +6,12 @@
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <time.h>
+#include <esp_sntp.h>
 
 // ---------- ค่าที่ต้องใส่ ----------
 const char* WIFI_SSID = "Wokwi-GUEST";
 const char* WIFI_PASS = "";
+const int TZ_HOURS = 7; // เขตเวลา: ไทย 7, สิงคโปร์/มาเลเซีย 8
 const char* DB_URL  = "https://YOUR_PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app"; // ไม่มี / ท้าย
 const char* API_KEY = "YOUR_FIREBASE_WEB_API_KEY";
 // โปรเจกต์ Wokwi ที่เป็นสาธารณะ ใครก็เปิดอ่านโค้ดได้ จึงเว้น 2 บรรทัดนี้ว่างไว้ แล้วพิมพ์ใน Serial Monitor ตอนเริ่มแทน
@@ -196,7 +198,8 @@ void setup() {
   show("Smart Pill Box", "Connecting WiFi");
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   while (WiFi.status() != WL_CONNECTED) delay(200);
-  configTime(7 * 3600, 0, "pool.ntp.org"); // Thailand
+  sntp_set_sync_interval(60000); // Wokwi runs slower than real time when busy, so correct the clock every minute
+  configTime(TZ_HOURS * 3600, 0, "pool.ntp.org");
   tls.setCACert(ROOT_CA);
   if (!email.length()) { show("Type email", "in Serial Mon."); email = ask("Pill box email:"); }
   if (!password.length()) { show("Type password", "in Serial Mon."); password = ask("Password:"); }
