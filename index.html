@@ -45,7 +45,7 @@ button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .next .what{font-size:18px;font-weight:600}
 .next .sub{font-size:14px;opacity:.9}
 .count{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;white-space:nowrap}
-.tray{position:relative;height:clamp(150px,40vw,190px);margin:6px -8px 0}
+.tray{position:relative;height:clamp(170px,46vw,210px);margin:6px -8px 0}
 .tray::before{content:"";position:absolute;inset:8% 4% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.16),transparent);pointer-events:none}
 .tray canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 .tray .lbl{position:absolute;transform:translate(-50%,0);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.9;white-space:nowrap;pointer-events:none}
@@ -634,7 +634,7 @@ function render(){
   $('#lineBtn').href='https://line.me/R/share?text='+encodeURIComponent(summary(ds,now));
   $('#lineBtn').hidden=!ds.length;
   $('#fb').innerHTML=ds.map(d=>`<span class="${d.taken?'done':''}"><i style="background:${esc(d.m.color)}"></i>${esc(d.t)}</span>`).join('');
-  window.medTray.pc=prof().color;window.medTray.doses=ds.map(d=>({k:d.k,t:d.t,name:d.m.name,color:/^#[0-9a-f]{6}$/i.test(d.m.color)?d.m.color:'#ffd23f',cap:d.m.unit==='แคปซูล',state:status(d,true)}));
+  window.medTray.pc=prof().color;window.medTray.doses=ds.map(d=>({k:d.k,t:d.t,name:d.m.name,color:/^#[0-9a-f]{6}$/i.test(d.m.color)?d.m.color:'#ffd23f',cap:d.m.unit==='แคปซูล',n:/^(เม็ด|แคปซูล)$/.test(d.m.unit)?Math.min(3,Math.max(1,Math.round(parseFloat(d.m.amt)||1))):1,state:status(d,true)}));
   dispatchEvent(new Event('meddoses'));
 
   // today list
@@ -1303,110 +1303,140 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 }
 </script>
 <script type="module">
-// 3D pill tray: one compartment per dose today. Lid closed = taken; warm glow + ring = due now.
+// 3D pill organiser: one compartment per dose today. A hinged lid snaps shut when a dose is taken; the due compartment glows.
 const box=document.getElementById('tray');
 try{
   const T=await import('./three.module.min.js');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
   R.setPixelRatio(Math.min(devicePixelRatio||1,2));
-  R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1;
+  // neutral tone mapping keeps pill colours true to what the user picked
+  R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;
   R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
   box.prepend(R.domElement);R.domElement.setAttribute('aria-hidden','true');
   const scene=new T.Scene();
-  const cam=new T.OrthographicCamera(-1,1,1,-1,.1,50);
+  const cam=new T.PerspectiveCamera(26,1,.5,80),VIEW=new T.Vector3(0,7,6.2).normalize();
   // studio reflections: a tiny room of glowing panels baked once into an environment map (no extra files to load)
   {const env=new T.Scene(),own=[];
    const add=(g,c,s,p)=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(s),side:T.BackSide}));if(p){m.material.side=T.DoubleSide;m.position.set(...p);m.lookAt(0,0,0)}env.add(m);own.push(m)};
    add(new T.BoxGeometry(12,12,12),0x262d4a,1);
-   add(new T.PlaneGeometry(6,3),0xfff1dc,7,[-2.5,5,2.5]);  // big softbox, same side as the key light
+   add(new T.PlaneGeometry(6,3),0xfff1dc,6,[-2.5,5,2.5]);  // big softbox, same side as the key light
    add(new T.PlaneGeometry(2,6),0xc8d6ff,3,[5.5,1.5,-1]);  // cool strip for edge highlights
    add(new T.PlaneGeometry(9,2),0xffffff,1.4,[0,-1,5.5]);  // low front bounce
    const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(env,.04).texture;pm.dispose();
    own.forEach(m=>{m.geometry.dispose();m.material.dispose()})}
-  scene.add(new T.HemisphereLight(0xffffff,0x2a3570,.45));
-  const key=new T.DirectionalLight(0xfff1dc,2.2);key.position.set(-3,8,4);key.castShadow=true;
-  key.shadow.mapSize.set(1024,1024);key.shadow.radius=5;key.shadow.bias=-.0015;key.shadow.normalBias=.02;
+  scene.add(new T.HemisphereLight(0xffffff,0x2a3570,.4));
+  const key=new T.DirectionalLight(0xfff1dc,2.3);key.position.set(-3,8,4);key.castShadow=true;
+  key.shadow.mapSize.set(1024,1024);key.shadow.radius=5;key.shadow.bias=-.0012;key.shadow.normalBias=.015;
   scene.add(key,key.target);
-  const rim=new T.DirectionalLight(0xbcd0ff,1);rim.position.set(4,3,-5);scene.add(rim);
+  const rim=new T.DirectionalLight(0xbcd0ff,.9);rim.position.set(4,3,-5);scene.add(rim);
   const glow=new T.PointLight(0xff8a5c,0,2.4,1.6);scene.add(glow); // always present so shaders never recompile
   const ground=new T.Mesh(new T.PlaneGeometry(40,20),new T.ShadowMaterial({opacity:.4,color:0x060a24}));
   ground.rotation.x=-Math.PI/2;ground.position.y=-.02;ground.receiveShadow=true;scene.add(ground);
-  const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
-  // soft contact shadow under the whole tray, so it sits on the card even where the key shadow falls off
-  const blobA=tex(64,64,(g,w)=>{const r=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);r.addColorStop(0,'#fff');r.addColorStop(.6,'#999');r.addColorStop(.98,'#000');g.fillStyle=r;g.fillRect(0,0,w,w)});blobA.colorSpace=T.NoColorSpace;
-  const blobMat=new T.MeshBasicMaterial({color:0x040820,transparent:true,opacity:.75,depthWrite:false,alphaMap:blobA});
+  const canvasTex=(w,h,draw,srgb=true)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
+  const dataTex=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n);
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=Math.max(0,Math.min(255,f(x/(n-1),y/(n-1))*255)),i=(y*n+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}
+    g.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t};
+  // soft contact shadow under the whole tray
+  const blobMat=new T.MeshBasicMaterial({color:0x040820,transparent:true,opacity:.7,depthWrite:false,alphaMap:dataTex(64,(u,v)=>{const d=Math.hypot(u-.5,v-.5)*2;return Math.max(0,1-d)**1.6})});
+  // ambient occlusion inside each well: dark toward the walls, clear in the middle
+  const aoMat=new T.MeshBasicMaterial({color:0x101830,transparent:true,opacity:.5,depthWrite:false,alphaMap:dataTex(64,(u,v)=>{const e=Math.min(u,1-u,v,1-v);return Math.max(0,1-e/.22)**2})});
+  // fine speckle so tablets read as pressed powder rather than smooth plastic
+  const grain=dataTex(64,()=>.5+(Math.random()-.5)*.6);grain.repeat.set(3,3);
 
-  const W=1.05,D=1.25,H=.32,GAP=.14; // compartment width/depth, tray height
-  const trayMat=new T.MeshPhysicalMaterial({color:0xf4f2ee,roughness:.45,clearcoat:.35,clearcoatRoughness:.4});
-  const lidMat=new T.MeshPhysicalMaterial({color:0x5fd39d,roughness:.2,opacity:.9,transparent:true,clearcoat:1,clearcoatRoughness:.1});
-  const lidTop=lidMat.clone();lidTop.color.set(0xffffff);
-  lidTop.map=tex(128,150,(g,w,h)=>{g.fillStyle='#5fd39d';g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=15;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(36,h/2+4);g.lineTo(56,h/2+24);g.lineTo(94,h/2-22);g.stroke()});
-  const lidMats=[lidMat,lidMat,lidTop,lidMat,lidMat,lidMat];
-  const ringMat=new T.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.9});
-  const shellMat=new T.MeshPhysicalMaterial({color:0xf7f5f0,roughness:.3,clearcoat:.8,clearcoatRoughness:.15});
-  const scoreMat=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.16,depthWrite:false});
-  // capsule half and rounded tablet are lathed profiles (points listed bottom to top so normals face out)
-  const CR=.17,CL=.36,half=[new T.Vector2(CR,0)];for(let i=0;i<=8;i++){const a=i/8*Math.PI/2;half.push(new T.Vector2(CR*Math.cos(a),CL/2+CR*Math.sin(a)))}
-  const halfG=new T.LatheGeometry(half,20);halfG.rotateZ(-Math.PI/2);
-  const tabG=new T.LatheGeometry([[0,-.065],[.22,-.065],[.258,-.052],[.272,-.02],[.272,.02],[.258,.05],[.22,.064],[.12,.072],[0,.074]].map(p=>new T.Vector2(...p)),36);
-  const scoreG=new T.BoxGeometry(.4,.008,.03);
-  const ringG=new T.TorusGeometry(.46,.035,8,48);ringG.rotateX(Math.PI/2);
-  const lidG=new T.BoxGeometry(W+.06,.05,D+.06),plane=new T.PlaneGeometry(1,1);
-  const shared=[halfG,tabG,scoreG,ringG,lidG,plane];
-  const grey=new T.Color(0x8a8f9e);
-  let group=null,items=[],last='',anim=0,visible=true;
   const rr=(w,h,r)=>{const s=new T.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s};
+  const W=1.05,D=1.25,H=.34,GAP=.14,FLOOR=.07; // compartment width/depth, tray height
+  const trayMat=new T.MeshPhysicalMaterial({color:0xf4f2ee,roughness:.5,clearcoat:.3,clearcoatRoughness:.45,sheen:.3,sheenRoughness:.6,sheenColor:new T.Color(0xffffff)});
+  const lidMat=new T.MeshPhysicalMaterial({color:0x6fd8aa,roughness:.14,metalness:0,opacity:.72,transparent:true,clearcoat:1,clearcoatRoughness:.06,depthWrite:false});
+  const decal=o=>new T.MeshBasicMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,...o});
+  const checkMat=decal({map:canvasTex(160,160,(g,w,h)=>{g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=16;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(50,h/2+4);g.lineTo(72,h/2+26);g.lineTo(112,h/2-22);g.stroke()})});
+  const ringMat=new T.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.9,depthWrite:false});
+  const shellMat=new T.MeshPhysicalMaterial({color:0xf7f5f0,roughness:.22,clearcoat:1,clearcoatRoughness:.1});
+  const scoreMat=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.18,depthWrite:false});
+  // capsule halves and the bevelled tablet are lathed profiles (points bottom to top so normals face out)
+  const CR=.15,CL=.34,capPts=(r,l)=>{const p=[new T.Vector2(r,0)];for(let i=0;i<=8;i++){const a=i/8*Math.PI/2;p.push(new T.Vector2(r*Math.cos(a),l/2+r*Math.sin(a)))}return p};
+  const bodyG=new T.LatheGeometry(capPts(CR,CL),20);bodyG.rotateZ(-Math.PI/2);
+  // the coloured cap is slightly wider and slides over the body, giving the real seam ridge
+  const capG=new T.LatheGeometry([new T.Vector2(CR*1.06,-.04),...capPts(CR*1.06,CL*.9)],20);capG.rotateZ(Math.PI/2);
+  const tabG=new T.LatheGeometry([[0,-.065],[.2,-.065],[.24,-.055],[.26,-.03],[.262,0],[.26,.03],[.24,.055],[.2,.065],[.1,.072],[0,.074]].map(p=>new T.Vector2(...p)),40);
+  const scoreG=new T.BoxGeometry(.36,.006,.026);
+  const ringG=new T.TorusGeometry(.46,.03,8,48);ringG.rotateX(Math.PI/2);
+  const plane=new T.PlaneGeometry(1,1);plane.rotateX(-Math.PI/2);
+  const LW=W+GAP*.75,LD=D+2*GAP-.03,LT=.045;
+  // rounded, bevelled lid; the hinge sits on its back edge
+  const lidG=new T.ExtrudeGeometry(rr(LW,LD,.2),{depth:LT-.02,bevelEnabled:true,bevelThickness:.01,bevelSize:.012,bevelSegments:2,curveSegments:8});lidG.rotateX(-Math.PI/2);lidG.translate(0,.01,LD/2);
+  const downG=plane.clone();downG.rotateX(Math.PI);
+  const hingeG=new T.CylinderGeometry(.035,.035,LW*.55,12);hingeG.rotateZ(Math.PI/2);
+  const shared=[bodyG,capG,tabG,scoreG,ringG,lidG,hingeG,plane,downG];
+  const grey=new T.Color(0x8a8f9e),OPEN=-3.02; // open lids fold back to lie almost flat behind the tray
+  let group=null,items=[],last='',anim=0,visible=true,bounds=null;
   const labels=[];
   const labelState=(l,d)=>{l.style.textDecoration=d.state==='miss'?'line-through':'';l.style.opacity=d.state==='done'||d.state==='miss'?.6:1};
   // missed doses fade toward grey and lose their shine
-  const paint=it=>{const miss=it.d.state==='miss';it.mat.color.copy(it.base);if(miss)it.mat.color.lerp(grey,.45);it.mat.clearcoat=miss?0:.9;it.mat.roughness=miss?.6:.28};
+  const paint=it=>{const miss=it.d.state==='miss';it.mat.color.copy(it.base);if(miss)it.mat.color.lerp(grey,.45);it.mat.clearcoat=miss?0:it.d.cap?1:.35;it.mat.roughness=miss?.7:it.d.cap?.18:.42};
+  // where pills rest inside a compartment, for 1 to 3 pills
+  const SPOT=[[[0,0]],[[-.18,-.1],[.17,.15]],[[-.2,-.14],[.2,-.1],[0,.2]]];
 
   function build(ds){
-    if(group){scene.remove(group);group.traverse(o=>{if(o.geometry&&!shared.includes(o.geometry))o.geometry.dispose();if(o.material&&o.material.userData&&o.material.userData.own)o.material.dispose()})}
+    if(group){scene.remove(group);group.traverse(o=>{if(o.geometry&&!shared.includes(o.geometry))o.geometry.dispose();for(const m of [].concat(o.material||[]))if(m.userData.own){if(m.map)m.map.dispose();m.dispose()}})}
     labels.forEach(l=>l.remove());labels.length=0;items=[];
     group=new T.Group();scene.add(group);
-    const empty=!ds.length;if(empty)ds=[0,1,2].map(i=>({k:'',t:'',color:'#ffffff',state:'up',ph:1}));
+    const empty=!ds.length;if(empty)ds=[0,1,2].map(i=>({k:'',t:'',color:'#ffffff',state:'up',ph:1,n:1}));
     const n=ds.length;
     const tw=n*W+(n+1)*GAP,td=D+2*GAP;
     // tray body with one well per dose (holes in an extruded rounded rect)
     const shape=rr(tw,td,.28);
-    ds.forEach((d,i)=>{const x=-tw/2+GAP+W/2+i*(W+GAP);shape.holes.push(new T.Path(rr(W,D,.22).getPoints(6).map(v=>new T.Vector2(v.x+x,v.y))))});
-    const body=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:H,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:3,curveSegments:8}),trayMat);
+    ds.forEach((d,i)=>{const x=-tw/2+GAP+W/2+i*(W+GAP);shape.holes.push(new T.Path(rr(W,D,.2).getPoints(6).map(v=>new T.Vector2(v.x+x,v.y))))});
+    const body=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:H,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:4,curveSegments:10}),trayMat);
     body.rotation.x=-Math.PI/2;body.castShadow=true;body.receiveShadow=true;group.add(body);
-    const floor=new T.Mesh(new T.ExtrudeGeometry(rr(tw,td,.28),{depth:.06,bevelEnabled:false}),trayMat);
+    const floor=new T.Mesh(new T.ExtrudeGeometry(rr(tw,td,.28),{depth:FLOOR,bevelEnabled:false}),trayMat);
     floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;group.add(floor);
-    const blob=new T.Mesh(plane,blobMat);blob.rotation.x=-Math.PI/2;blob.scale.set(tw+.7,td+.6,1);blob.position.y=-.015;group.add(blob);
+    const blob=new T.Mesh(plane,blobMat);blob.scale.set(tw+.9,1,td+1.6);blob.position.set(0,-.015,-.4);group.add(blob);
     ds.forEach((d,i)=>{
       const x=-tw/2+GAP+W/2+i*(W+GAP);
-      const mat=new T.MeshPhysicalMaterial({color:new T.Color(d.color),roughness:.28,clearcoat:.9,clearcoatRoughness:.12});mat.userData.own=true;
-      const pill=new T.Group();
-      if(d.cap){const a=new T.Mesh(halfG,mat),b=new T.Mesh(halfG,shellMat);b.scale.x=-1;pill.add(a,b);pill.rotation.y=.25}
-      else{const t=new T.Mesh(tabG,mat),s=new T.Mesh(scoreG,scoreMat);s.position.y=.074;pill.add(t,s);pill.rotation.set(0,.5,.1)}
-      pill.traverse(o=>{o.castShadow=true});
-      const py=d.cap?.06+CR:.13;pill.position.set(x,py,0);group.add(pill);
-      const lid=new T.Mesh(lidG,lidMats);lid.position.set(x,H+.08,0);lid.castShadow=true;group.add(lid);
-      const ring=new T.Mesh(ringG,ringMat);ring.position.set(x,.1,0);group.add(ring);
-      const it={d,pill,lid,ring,x,py,mat,base:mat.color.clone(),lidT:d.state==='done'?1:0,e:reduce?1:-i*.12};
+      const ao=new T.Mesh(plane,aoMat);ao.scale.set(W,1,D);ao.position.set(x,FLOOR+.002,0);group.add(ao);
+      const mat=new T.MeshPhysicalMaterial({color:new T.Color(d.color),roughness:.4,clearcoat:.35,clearcoatRoughness:.3});mat.userData.own=true;
+      if(!d.cap){mat.bumpMap=grain;mat.bumpScale=.6}
+      const pill=new T.Group(),cnt=Math.min(3,Math.max(1,d.n||1));
+      SPOT[cnt-1].forEach(([sx,sz],j)=>{
+        const one=new T.Group();
+        if(d.cap){const a=new T.Mesh(capG,mat),b=new T.Mesh(bodyG,shellMat);one.add(a,b);one.position.set(sx,FLOOR+CR*1.06,sz);one.rotation.y=.3+j*1.7}
+        else{const t=new T.Mesh(tabG,mat),s=new T.Mesh(scoreG,scoreMat);s.position.y=.075;t.add(s);one.add(t);one.position.set(sx,FLOOR+.066,sz);one.rotation.set(j?(.05*j):0,.5+j*2.1,j===1?.08:0)}
+        one.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});pill.add(one)});
+      pill.position.set(x,0,0);group.add(pill);
+      // hinged lid: the time is printed on the inside (seen when open), a check mark on top (seen when closed)
+      const lid=new T.Mesh(lidG,lidMat);lid.castShadow=true;
+      const hinge=new T.Group();hinge.position.set(x,H+.05,-td/2+.015);hinge.add(lid);group.add(hinge);
+      const chk=new T.Mesh(plane,checkMat);chk.scale.set(LW*.62,1,LW*.62);chk.position.set(0,LT+.004,LD/2);hinge.add(chk);
+      if(d.t){const tm=decal({map:canvasTex(256,128,(g,w,h)=>{g.fillStyle='rgba(10,55,35,.7)';g.font='700 58px Anuphan, system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(d.t,w/2,h/2)})});tm.userData.own=true;
+        const txt=new T.Mesh(downG,tm);txt.scale.set(LW*.8,1,LW*.4);txt.position.set(0,-.004,LD/2);hinge.add(txt)}
+      const pin=new T.Mesh(hingeG,trayMat);pin.position.set(x,H+.05,-td/2+.015);pin.castShadow=true;group.add(pin);
+      const ring=new T.Mesh(ringG,ringMat);ring.position.set(x,FLOOR+.03,0);group.add(ring);
+      const it={d,pill,hinge,lid,pin,ring,x,mat,base:mat.color.clone(),lidT:d.state==='done'?1:0,e:reduce?1:-i*.12};
       applyLid(it);ring.visible=d.state==='due';paint(it);
       items.push(it);
       if(d.ph)return;const l=document.createElement('span');l.className='lbl';l.textContent=d.t;labelState(l,d);box.append(l);labels.push(l);
     });
+    // the corners the camera must keep in view: tray, pill height, and the open lids lying behind
+    bounds=[];for(const bx of [-tw/2-.06,tw/2+.06])for(const by of [0,.9])for(const bz of [-td/2-LD*.97,td/2+.06])bounds.push(new T.Vector3(bx,by,bz));
     fit(tw,td);
   }
-  function applyLid(it){const t=it.lidT;if(it.d.ph){it.lid.visible=it.pill.visible=false;return}it.lid.position.y=H+.08+(1-t)*.9;it.lid.visible=t>.02;it.lid.scale.setScalar(.85+.15*t);it.pill.visible=t<.98}
-  let tw0=0,td0=0;
+  function applyLid(it){
+    const t=it.lidT;if(it.d.ph){it.hinge.visible=it.pill.visible=it.pin.visible=false;return}
+    const e=t*t*(3-2*t);it.hinge.rotation.x=OPEN*(1-e);it.pill.visible=t<.98;
+  }
+  let tw0=0,td0=0;const tmp=new T.Vector3();
   function fit(tw=tw0,td=td0){
     tw0=tw;td0=td;
-    const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
-    R.setSize(w,h,false);
-    const aspect=w/h;let hw=Math.max(tw,2.4)/2*1.08,hh=hw/aspect;
-    const need=(td*.75+.9)/2; // tilted depth plus pill height
-    if(hh<need){hh=need;hw=hh*aspect}
-    Object.assign(cam,{left:-hw,right:hw,top:hh,bottom:-hh});cam.updateProjectionMatrix();
-    cam.position.set(0,7,6.2);cam.lookAt(0,0,0);
-    const sc=key.shadow.camera;Object.assign(sc,{left:-tw/2-1,right:tw/2+1,top:td,bottom:-td,near:.5,far:20});sc.updateProjectionMatrix();
-    items.forEach((it,i)=>{if(!labels[i])return;const v=new T.Vector3(it.x,0,D/2+GAP+.15).project(cam);labels[i].style.left=((v.x+1)/2*w)+'px';labels[i].style.top=Math.min(h-18,(1-v.y)/2*h+4)+'px'});
+    const w=box.clientWidth,h=box.clientHeight;if(!w||!h||!bounds)return;
+    R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+    // pull the camera back until every corner fits, leaving the bottom strip for the time labels
+    const tgt=new T.Vector3(0,.15,-LD*.42);let lo=2,hi=90;
+    for(let k=0;k<22;k++){const mid=(lo+hi)/2;cam.position.copy(tgt).addScaledVector(VIEW,mid);cam.lookAt(tgt);cam.updateMatrixWorld();
+      const ok=bounds.every(p=>{tmp.copy(p).project(cam);return Math.abs(tmp.x)<.95&&tmp.y<.96&&tmp.y>-.74});ok?hi=mid:lo=mid}
+    cam.position.copy(tgt).addScaledVector(VIEW,hi);cam.lookAt(tgt);cam.updateMatrixWorld();
+    const sc=key.shadow.camera;Object.assign(sc,{left:-tw/2-1,right:tw/2+1,top:td+LD,bottom:-td-LD,near:.5,far:20});sc.updateProjectionMatrix();
+    items.forEach((it,i)=>{if(!labels[i])return;const v=tmp.set(it.x,0,td/2+.12).project(cam);labels[i].style.left=((v.x+1)/2*w)+'px';labels[i].style.top=Math.min(h-18,(1-v.y)/2*h+4)+'px'});
     draw();
   }
   function draw(){R.render(scene,cam)}
@@ -1415,10 +1445,10 @@ try{
     anim=0;const dt=Math.min(.05,(now-t0)/1000);t0=now;let more=false,lit=null;const s=now/1000;
     for(const it of items){
       const tgt=it.d.state==='done'?1:0;
-      if(Math.abs(it.lidT-tgt)>.001){it.lidT+=(tgt-it.lidT)*Math.min(1,dt*9);if(Math.abs(it.lidT-tgt)<.01)it.lidT=tgt;applyLid(it);more=true}
-      let y=it.py;
+      if(Math.abs(it.lidT-tgt)>.001){it.lidT+=Math.sign(tgt-it.lidT)*Math.min(Math.abs(tgt-it.lidT),dt*2.6);applyLid(it);more=true}
+      let y=0;
       if(it.e<1){it.e=Math.min(1,it.e+dt*2.6);const k=Math.max(0,it.e);y+=(1-k)**3*1.3;more=true} // pills drop in one by one
-      if(it.d.state==='due'){lit=it;if(!reduce){y+=.1+Math.sin(s*3)*.07;it.pill.rotation.y=s*1.2;it.ring.material.opacity=.55+.35*Math.sin(s*3);more=true}}
+      if(it.d.state==='due'){lit=it;if(!reduce){y+=.07+Math.sin(s*3)*.05;it.pill.rotation.y=Math.sin(s*1.1)*.5;it.ring.material.opacity=.55+.35*Math.sin(s*3);more=true}}
       it.pill.position.y=y;
     }
     // warm light breathes inside the compartment that is due now
@@ -1431,7 +1461,7 @@ try{
     const mt=window.medTray||{},ds=mt.doses||[];
     // tray picks up a hint of the active person's colour, so switching profiles is visible at a glance
     trayMat.color.set(0xf4f2ee);if(/^#[0-9a-f]{6}$/i.test(mt.pc||''))trayMat.color.lerp(new T.Color(mt.pc),.14);
-    const sig=JSON.stringify(ds.map(d=>[d.k,d.color,d.cap]));
+    const sig=JSON.stringify(ds.map(d=>[d.k,d.color,d.cap,d.n]));
     if(sig!==last){last=sig;build(ds)}
     else if(ds.length)items.forEach((it,i)=>{it.d=ds[i];it.ring.visible=ds[i].state==='due';paint(it);labelState(labels[i],ds[i])});
     box.classList.add('is3d');kick();
@@ -1440,14 +1470,13 @@ try{
   new ResizeObserver(()=>fit()).observe(box);
   new IntersectionObserver(e=>{visible=e[0].isIntersecting&&!document.hidden;if(visible)kick()}).observe(box);
   document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(visible)kick()});
-  // tap a pill (or a closed lid) to toggle that dose
+  // tap a compartment (or its closed lid) to toggle that dose
   const ray=new T.Raycaster(),pt=new T.Vector2();
   R.domElement.addEventListener('click',e=>{
     const r=R.domElement.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
     ray.setFromCamera(pt,cam);
-    // pick the nearest compartment along x on the tray plane
-    const p=new T.Vector3();ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-.2),p);
-    const it=items.find(it=>Math.abs(p.x-it.x)<W/2&&Math.abs(p.z)<D/2+.2);
+    const p=new T.Vector3();if(!ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-.2),p))return;
+    const it=items.find(it=>Math.abs(p.x-it.x)<W/2+GAP/2&&Math.abs(p.z)<D/2+.25);
     if(it&&it.d.k&&window.medTray)window.medTray.tap(it.d.k);
   });
   R.domElement.style.cursor='pointer';
