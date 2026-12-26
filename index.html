@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>เตือนกินยา</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#e6f5f1" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#f8f9fa" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#10141f" media="(prefers-color-scheme:dark)">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -15,19 +15,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, kind, plain — a helper you glance at with a glass of water in hand
-   IDEA: a weekly pill organiser — each dose is a compartment you open and tick
-   LOOK: soft pastel light behind white rounded cards, illustrated medicines, a date strip; teal = act, blue = where you are, coral = now
+   IDEA: the family's real 4-slot pill box on screen — lights, lids, LCD and one green button behave as on the box
+   LOOK: white rounded plastic with a grey base edge, pastel lids, dark LCD bezel; green = act, blue = where you are, red = now
    READABILITY: many users are elderly. Pastels are for surfaces only; text stays dark (4.5:1 or better) and taps are 44px or larger */
 :root{color-scheme:light dark;
---bg:light-dark(#f4f7fa,#10141f);--card:light-dark(#fff,#1b2130);--ink:light-dark(#1c2145,#eef0f8);--mute:light-dark(#565d78,#aab1c6);
+--bg:light-dark(#eceef1,#10141f);--card:light-dark(#fff,#1b2130);--ink:light-dark(#1c2145,#eef0f8);--mute:light-dark(#565d78,#aab1c6);
 --line:light-dark(#dfe4ee,#313950);--edge:light-dark(#8a93ab,#6d7791);--soft:light-dark(#eef2f8,#262d40);
---deep:#0f7564;--act:linear-gradient(180deg,#15806e,#0c6657);--teal:light-dark(#0f7564,#7fdcc6);--blue:light-dark(#2257d6,#a3bfff);
+--deep:#1b7a43;--act:linear-gradient(180deg,#22874c,#17683a);--teal:light-dark(#17713d,#7fdcaa);--blue:light-dark(#2257d6,#a3bfff);
 --now:#d2364b;--nowt:light-dark(#b5243c,#ff9aa6);--ok:light-dark(#12715a,#5fd3ae);--pill:#ffb020;
---sh:0 10px 26px -14px light-dark(rgba(40,60,110,.32),rgba(0,0,0,.7))}
+--base:light-dark(#c6cad1,#0a0d15);--sh:inset 0 1px 0 light-dark(#fff,#343c50),0 4px 0 var(--base),0 16px 22px -14px light-dark(rgba(30,38,60,.4),rgba(0,0,0,.8));
+--lcd:#6cbcff;--lcdi:#0b2036;--bez:#3b3e45}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 38% at 0 0,light-dark(#cfeee6,#15332f),transparent),radial-gradient(55% 34% at 100% 12%,light-dark(#fde3e0,#33202c),transparent),radial-gradient(70% 40% at 100% 100%,light-dark(#dbe6ff,#1b2747),transparent)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,light-dark(#f8f9fa,#1a2030),transparent 55%)}
 .wrap{max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 header.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:18px 0 14px}
 h1{font-size:30px;line-height:1.15;margin:0;font-weight:700}
@@ -37,48 +38,70 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px}
 button:active{transform:scale(.96)}
 button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.pri{background:var(--act);color:#fff;font-weight:600;box-shadow:0 8px 16px -10px #0c6657}
+.pri{background:var(--act);color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #0f4c2a}
 .hot{background:var(--now);color:#fff;font-weight:600}
 .ghost{background:var(--card);border:1.5px solid var(--line)}
-/* next dose */
-.next{background:linear-gradient(160deg,light-dark(#fff,#20283a),light-dark(#e3f4f0,#1a332f));color:var(--ink);border-radius:28px;padding:20px 20px 18px;display:grid;gap:4px;box-shadow:var(--sh);border:2px solid light-dark(#fff,#2b3a44)}
-.next.due{background:linear-gradient(160deg,light-dark(#fff,#33202c),light-dark(#ffe0e0,#4a2430));border-color:light-dark(#f08a98,#b04a5c)}
-.nhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:start;gap:6px 10px}.nhead>div{flex:1 1 150px}
-.next .lab{font-size:16px;font-weight:600;color:var(--teal)}.next.due .lab{color:var(--nowt)}
-.next .big{font-size:52px;line-height:1;font-weight:700;margin:4px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
-.next .what{font-size:20px;font-weight:700}
-.next .sub{font-size:16px;color:var(--mute)}
-.count{flex:none;background:var(--soft);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;white-space:nowrap}
-.tray{position:relative;height:clamp(170px,46vw,210px);margin:6px -8px 0}
-.tray::before{content:"";position:absolute;inset:8% 4% 0;border-radius:50%;background:radial-gradient(closest-side,light-dark(rgba(120,150,210,.2),rgba(255,255,255,.12)),transparent);pointer-events:none}
-.tray canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
-.tray .lbl{position:absolute;transform:translate(-50%,0);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
-.fb{position:absolute;inset:0;display:flex;justify-content:space-evenly;align-items:center;gap:6px}
-.fb span{display:grid;justify-items:center;gap:6px;font-size:13px;font-weight:600}
-.fb i{width:34px;height:20px;border-radius:10px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),0 6px 10px -4px rgba(0,0,0,.5)}
-.fb .done i{opacity:.3}
-.tray.is3d .fb{display:none}
-.next .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+/* the pill box */
+.next{background:linear-gradient(175deg,light-dark(#fff,#2b3243),light-dark(#f1f2f4,#1f2635));border-radius:34px;padding:12px 14px 18px;display:grid;gap:12px;border:1.5px solid light-dark(#fff,#3a4257);box-shadow:inset 0 2px 0 light-dark(#fff,#46506a),inset 0 -5px 8px -4px rgba(60,70,95,.2),0 9px 0 light-dark(#9fa4ad,#0a0d15),0 28px 30px -16px rgba(30,38,60,.5);margin-bottom:22px}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px;font-size:14px;font-weight:600;color:var(--mute)}
+.count{flex:none;background:var(--soft);color:var(--ink);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}
+.slot{display:grid;grid-template:44px 118px auto/minmax(0,1fr);gap:4px;justify-content:stretch;justify-items:stretch;align-content:start;align-items:start;padding:0;background:none;border-radius:14px;text-align:center}
+.slot:active{transform:none}
+.led{justify-self:center;align-self:center;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.7),transparent 45%),var(--c);opacity:.3;box-shadow:inset 0 -2px 3px rgba(0,0,0,.35)}
+.well{position:relative;height:118px;border-radius:12px;perspective:600px;background:linear-gradient(180deg,#9ea3ac,#d3d6db 60%,#e8eaed);box-shadow:inset 0 0 0 2px light-dark(#fff,#4a5368),inset 0 10px 14px -4px rgba(20,25,40,.55)}
+.in{position:absolute;inset:14px 9px 10px;border-radius:9px;display:grid;place-content:center;justify-items:center;background:linear-gradient(180deg,#c3c7ce,#eceef1);color:#125c32;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.in .ic{width:30px;height:30px;stroke-width:3.2}
+.lid{position:absolute;inset:0;transform-origin:50% 0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,.1,.3,1.15);border-radius:10px 10px 12px 12px;background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 30%,rgba(0,0,0,.05)),var(--l);color:#2b2f38;box-shadow:inset 0 0 0 1.5px rgba(40,45,60,.16),0 3px 5px -2px rgba(20,25,40,.45);display:grid;grid-template-rows:auto 1fr;padding:6px 5px 16px;gap:2px}
+.lid::after{content:"";position:absolute;left:50%;bottom:-5px;width:34px;height:13px;transform:translateX(-50%);border-radius:7px;background:linear-gradient(180deg,rgba(255,255,255,.5),transparent),var(--l);box-shadow:0 2px 3px rgba(20,25,40,.4),inset 0 0 0 1px rgba(40,45,60,.16)}
+.lid b{font-size:44px;line-height:1;font-weight:700}
+.lid span{font-size:14px;line-height:1.25;font-weight:600;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;align-self:start}
+.slot.done .lid{transform:rotateX(105deg)}.slot.done .lid>*{visibility:hidden}
+.ss{font-size:14px;line-height:1.3;font-weight:600;color:var(--mute);padding-top:6px}
+.slot.done .ss{color:var(--ok)}.slot.due .ss,.slot.miss .ss{color:var(--nowt)}
+.slot.due .led{opacity:1;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 28%,transparent),0 0 18px 5px var(--c);animation:led 1.3s ease-in-out infinite}
+.slot.due .well{box-shadow:0 0 0 3px var(--c),0 0 16px 1px var(--c)}
+.slot.free .lid{filter:saturate(.45);opacity:.75}
+@keyframes led{50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.slot.due .led{animation:none}}
+.panelrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.lcd{background:linear-gradient(180deg,#4a4e56,var(--bez));border-radius:18px;padding:11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 5px -1px rgba(20,25,40,.5)}
+.lcd>div{background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(10,40,80,.05) 3px 4px),var(--lcd);color:var(--lcdi);border-radius:5px;padding:9px 10px;min-height:84px;display:grid;align-content:center;gap:2px;font-weight:700;font-size:18px;line-height:1.3;box-shadow:inset 0 2px 7px rgba(5,30,60,.45);font-variant-numeric:tabular-nums}
+.lcd b{font-size:23px;line-height:1.2}
+.ok{display:grid;justify-items:center;gap:7px;font-size:15px;font-weight:700;line-height:1.2;padding:0;background:none;border-radius:20px;white-space:nowrap}
+.ok i{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 38% 28%,#4fc07f,#23864b 60%,#1b6e3d);border:6px solid light-dark(#fff,#525b70);box-shadow:0 0 0 1.5px light-dark(#b3b8c1,#0a0d15),0 6px 0 1px light-dark(#a9aeb8,#0a0d15),inset 0 -5px 8px rgba(0,40,15,.4)}
+.ok .ic{width:46px;height:46px;stroke-width:3}
+.ok:active{transform:none}.ok:active i{transform:translateY(5px);box-shadow:0 0 0 1.5px #b3b8c1,0 1px 0 1px #a9aeb8,inset 0 3px 8px rgba(0,40,15,.5)}
+.ok:disabled{cursor:default;color:var(--mute)}.ok:disabled i{filter:saturate(.35);opacity:.65}
+.ok:not(:disabled) i{outline:4px solid color-mix(in srgb,#2fd45a 40%,transparent);outline-offset:2px}
+.nowl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.nowl:empty{display:none}
+.nowl li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center;font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.nowl small{display:block;font-size:15px;font-weight:500;color:var(--mute)}
+.sn{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:8px;background:var(--l);color:#2b2f38;font-size:17px;font-weight:700;line-height:1;box-shadow:inset 0 0 0 1.5px var(--c)}
+.nowl .sn{width:38px;height:38px;font-size:22px}.sn.x{background:var(--soft);color:var(--mute);box-shadow:none}
+.day li.hit{outline:3px solid var(--blue);outline-offset:2px}
+.next .acts{display:flex;gap:10px;flex-wrap:wrap}
 .next .acts:empty{display:none}
 .next .acts button{background:var(--card);border:1.5px solid var(--line);font-weight:600;min-height:52px;font-size:17px;flex:1 0 auto}
-.next .acts button.soft{background:var(--soft)}.next .acts button[data-act=takeAll],.next .acts button[data-act=add]{background:var(--act);border:0;color:#fff;flex-grow:2}
+.next .acts button.soft{background:var(--soft)}.next .acts button[data-act=add]{background:var(--act);border:0;color:#fff;flex-grow:2}
 /* tabs */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:560px;margin:0 auto;align-items:end;padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -10px 30px -16px light-dark(rgba(40,60,110,.4),#000)}
 nav.tabs a{display:grid;justify-items:center;align-content:center;gap:2px;padding:6px 2px;border-radius:16px;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;min-height:56px;white-space:nowrap;transition:background-color .2s,color .2s}
 nav.tabs a .ic{width:26px;height:26px}
 nav.tabs a[aria-current=page]{color:var(--blue);background:color-mix(in srgb,var(--blue) 11%,transparent)}
 .fab{display:grid;justify-items:center;gap:2px;padding:0 0 6px;background:none;color:var(--teal);font-size:14px;font-weight:600;white-space:nowrap}
-.fab i{width:58px;height:58px;margin-top:-30px;border-radius:50%;display:grid;place-items:center;background:var(--act);color:#fff;border:5px solid var(--card);box-sizing:content-box;box-shadow:0 12px 18px -12px #0c6657}
+.fab i{width:58px;height:58px;margin-top:-30px;border-radius:50%;display:grid;place-items:center;background:var(--act);color:#fff;border:5px solid var(--card);box-sizing:content-box;box-shadow:0 12px 18px -12px #0f4c2a}
 .fab .ic{width:28px;height:28px}
 /* 7-day strip */
 .strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:0 0 14px}
 .strip button{display:grid;gap:0;justify-items:center;align-content:center;padding:8px 0 7px;min-height:80px;border-radius:24px;background:var(--card);box-shadow:var(--sh);font-size:14px;font-weight:600;color:var(--mute);line-height:1.3}
+.strip button[aria-pressed=true]{font-size:13px}
 .strip b{font-size:21px;color:var(--ink);line-height:1.2}
 .strip button.now b{color:var(--nowt)}
-.strip button[aria-pressed=true]{background:linear-gradient(180deg,#cf4058,#b5243c);box-shadow:0 12px 20px -12px #b5243c}
-.strip button[aria-pressed=true],.strip button[aria-pressed=true] b{color:#fff}
+.strip button[aria-pressed=true]{background:var(--lcd);box-shadow:inset 0 0 0 3px var(--bez),0 4px 0 var(--base)}
+.strip button[aria-pressed=true],.strip button[aria-pressed=true] b{color:var(--lcdi)}
 .strip s{display:grid;place-items:center;height:18px;text-decoration:none;font-size:13px;font-variant-numeric:tabular-nums}
-.strip s .ic{width:17px;height:17px;stroke-width:3.4;color:var(--ok)}.strip button[aria-pressed=true] s .ic{color:#fff}
+.strip s .ic{width:17px;height:17px;stroke-width:3.4;color:var(--ok)}.strip button[aria-pressed=true] s .ic{color:var(--lcdi)}
 .peek :is(#next,#vcBtn,#apptSoon,#refill,#prn,.fam){display:none}
 .off-today :is(#next,#strip){display:none}
 .peekh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.peekh h2{margin:6px 0}
@@ -148,7 +171,7 @@ input,select{font:inherit;font-size:17px;min-height:50px;border:1.5px solid var(
 .units svg{width:44px;height:44px}.units input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
 .units label:has(input:checked){border-color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,var(--card));color:var(--blue)}
 .units label:focus-within{outline:3px solid var(--blue);outline-offset:2px}
-.fhead{display:flex;align-items:center;gap:14px;margin:-20px -20px 0;padding:18px 20px;background:linear-gradient(120deg,light-dark(#d5f1ea,#1a3a35),light-dark(#fde6e3,#3a2530))}
+.fhead{display:flex;align-items:center;gap:14px;margin:-20px -20px 0;padding:18px 20px;background:linear-gradient(120deg,light-dark(#e6f4ec,#1d3a2b),light-dark(#f1f3f5,#262d40))}
 .fhead .pic{width:72px;height:72px;border-radius:22px}.fhead .art{background:var(--card)}.fhead h2{margin:0;font-size:24px}
 .fbar{position:sticky;bottom:0;margin:0 -20px -20px;padding:12px 20px 16px;background:var(--card);border-top:1px solid var(--line);z-index:1}.fbar>.row{margin-left:auto}.fbar .pri{min-height:50px;padding:0 24px}
 .trow{display:flex;gap:8px;align-items:center}
@@ -162,17 +185,19 @@ legend{font-weight:600;font-size:15px;margin-bottom:4px}
 /* history */
 .hist{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
 .hist .bar{height:96px;background:var(--soft);border-radius:14px;display:flex;align-items:end;overflow:hidden}
-.hist .bar i{display:block;width:100%;border-radius:14px;background:linear-gradient(180deg,#35b597,#12715a)}
+.hist .bar i{display:block;width:100%;border-radius:14px;background:linear-gradient(180deg,#3fae6d,#1b7a43)}
 .hist small{display:block;font-size:13px;color:var(--mute)}
 /* alarm + toast */
 .alarm{position:fixed;inset:auto 12px calc(104px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;background:linear-gradient(160deg,#c9374f,#9c1d35);color:#fff;border-radius:26px;padding:18px;z-index:9;box-shadow:0 18px 40px -10px rgba(0,0,0,.5);animation:pulse 1.4s ease-in-out infinite}
 .alarm b{font-size:20px;display:block}
 .alarm .row{margin-top:10px}.alarm button{background:#fff;color:#1c2145;font-weight:700;min-height:52px;flex:1 0 auto}.alarm button.soft{background:rgba(255,255,255,.22);color:#fff}
+/* on Today the lit box already says what to take, so the alert shrinks and leaves it in view */
+.wrap:not(.off-today,.peek)~.alarm.own{padding:10px 12px;border-radius:22px}.wrap:not(.off-today,.peek)~.alarm.own>b{font-size:17px;text-align:center}.wrap:not(.off-today,.peek)~.alarm.own>div:not(.row){display:none}.wrap:not(.off-today,.peek)~.alarm.own .row{margin-top:6px}.wrap:not(.off-today,.peek)~.alarm.own button{min-height:46px;padding:0 10px}
 @keyframes pulse{50%{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.alarm{animation:none}}
-.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:14px;display:flex;gap:10px;align-items:center;z-index:8;max-width:calc(100vw - 24px)}
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:14px;display:flex;gap:10px;align-items:center;z-index:8;width:max-content;max-width:calc(100vw - 24px)}.toast button{flex:none}
 .toast button{background:transparent;color:light-dark(#ffcf6b,#8a4300);font-weight:700}
-@media(max-width:380px){.next .big{font-size:42px}}
+@media(max-width:374px){.ok i{width:74px;height:74px}.lcd>div{font-size:16px;padding:8px}.lcd b{font-size:20px}}
 .count:empty{display:none}.toast[hidden],.alarm[hidden]{display:none}
 [hidden]{display:none!important}
 .hbtn{display:flex;gap:6px;justify-content:end}
@@ -194,7 +219,7 @@ legend{font-weight:600;font-size:15px;margin-bottom:4px}
 @media(prefers-reduced-motion:reduce){.cele,.cele .cb{animation:none}}
 .chk{display:flex;align-items:center;gap:10px;font-weight:500;min-height:44px;margin:4px 0 10px}
 .chk input{width:24px;height:24px;min-height:0;accent-color:var(--deep);flex:none}
-.streakbox{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,light-dark(#d5f1ea,#1a3a35),light-dark(#fff,#1b2130));border-radius:26px;box-shadow:var(--sh);padding:18px 20px;margin:10px 0}
+.streakbox{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,light-dark(#dcf1e4,#1d3a2b),light-dark(#fff,#1b2130));border-radius:26px;box-shadow:var(--sh);padding:18px 20px;margin:10px 0}
 .streakbox .n{flex:none;font-size:52px;font-weight:700;line-height:1;color:var(--teal);font-variant-numeric:tabular-nums}
 .medals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;text-align:center}
 .md{display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--mute)}
@@ -205,7 +230,7 @@ legend{font-weight:600;font-size:15px;margin-bottom:4px}
 #printImg{display:none}
 @media print{body>*:not(#printImg){display:none!important}#printImg{display:block!important;width:100%}}
 html.big body{zoom:1.22}
-html.big header.top{flex-direction:column;align-items:stretch;gap:8px}html.big .hbtn{justify-content:start}html.big .date{flex-basis:auto}html.big .strip button:is(:first-child,:last-child){display:none}html.big nav.tabs a,html.big .fab{font-size:12.5px;padding-left:0;padding-right:0}html.big .tray .lbl{font-size:12px}html.big .med{grid-template-columns:auto minmax(0,1fr)}html.big .med>.ghost{grid-column:1/-1;order:1}html.big .day .pic{width:44px;height:44px;border-radius:14px}html.big .mb{white-space:normal}html.big details>summary{flex-wrap:wrap}html.big details>summary h2{flex:1 1 120px}html.big .units{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.big header.top{flex-direction:column;align-items:stretch;gap:8px}html.big .hbtn{justify-content:start}html.big .date{flex-basis:auto}html.big .strip button:is(:first-child,:last-child){display:none}html.big nav.tabs a,html.big .fab{font-size:12.5px;padding-left:0;padding-right:0}html.big .slots{grid-template-columns:repeat(2,minmax(0,1fr))}html.big .panelrow{grid-template-columns:minmax(0,1fr);justify-items:center}html.big .lcd{width:100%}html.big .med{grid-template-columns:auto minmax(0,1fr)}html.big .med>.ghost{grid-column:1/-1;order:1}html.big .day .pic{width:44px;height:44px;border-radius:14px}html.big .mb{white-space:normal}html.big details>summary{flex-wrap:wrap}html.big details>summary h2{flex:1 1 120px}html.big .units{grid-template-columns:repeat(3,minmax(0,1fr))}
 .pbar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
 .pbar::-webkit-scrollbar{display:none}
 .pbar button{flex:none;border-radius:999px;min-height:44px;padding:0 14px 0 8px;background:var(--card);border:1.5px solid var(--line);font-weight:600;position:relative}
@@ -296,8 +321,11 @@ textarea{font:inherit;font-size:17px;min-height:72px;border:1.5px solid var(--ed
   <div class="pbar" id="pbar" aria-label="โปรไฟล์" data-en-aria="Profiles"></div>
   <div class="strip" id="strip" role="group" aria-label="เลือกวัน" data-en-aria="Choose a day"></div>
   <div class="next" id="next">
-    <div class="nhead"><div id="nextText" aria-live="polite"></div><span class="count" id="count"></span></div>
-    <div class="tray" id="tray"><div class="fb" id="fb" aria-hidden="true"></div></div>
+    <div class="bhead"><span id="bxName"></span><span class="count" id="count"></span></div>
+    <div class="slots" id="slots"></div>
+    <div class="panelrow"><div class="lcd"><div id="lcd" aria-live="polite"></div></div>
+    <button class="ok" id="okBtn" data-act="takeAll"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span data-en="Taken">ทานยาแล้ว</span></button></div>
+    <ul class="nowl" id="nowl"></ul>
     <div class="acts" id="nextActs"></div>
   </div>
 
@@ -487,7 +515,7 @@ textarea{font:inherit;font-size:17px;min-height:72px;border:1.5px solid var(--ed
     <ol class="steps">
       <li data-en="Go to “My meds” → “Add medicine”. Enter the name, amount and the times you take it.">ไปที่ “ยาของฉัน” → “เพิ่มยา” ใส่ชื่อยา จำนวน และเวลาที่ต้องกิน</li>
       <li data-en="Tap “Sound alerts” at the top and keep this page open. At each dose time it beeps and shows a banner.">กด “เปิดเสียงเตือน” ด้านบน แล้วเปิดหน้านี้ค้างไว้ เมื่อถึงเวลาจะมีเสียงและแถบเตือน</li>
-      <li data-en="After taking a dose, tap the ✓ button or tap the pill in the 3D tray. The lid closes.">กินแล้วกดปุ่มติ๊ก หรือแตะเม็ดยาในตลับ 3D ฝาจะปิดให้</li>
+      <li data-en="When a slot lights up, take that medicine and press the big green button. The lid opens to show the slot is empty.">ช่องไหนไฟติด ให้กินยาช่องนั้น แล้วกดปุ่มเขียวใหญ่ ฝาจะเปิดให้เห็นว่าช่องว่างแล้ว</li>
       <li data-en="To be reminded even with the app closed, tap “Add to phone calendar” in “My meds”.">อยากให้เตือนแม้ปิดแอป กด “เพิ่มลงปฏิทินมือถือ” ในหน้า “ยาของฉัน”</li>
       <li data-en="Caring for parents? Tap “Add person” at the top to give each person their own medicines, history and medals. Alerts show whose medicine it is.">ดูแลยาพ่อแม่: กด “เพิ่มคน” ด้านบน แต่ละคนมีรายการยา ประวัติ และเหรียญของตัวเอง ตอนเตือนจะบอกว่าเป็นยาของใคร</li>
       <li data-en="Install: on Android Chrome tap ⋮ → “Install app”. On iPhone Safari tap Share → “Add to Home Screen”. It then works without internet.">ติดตั้ง: Android (Chrome) กด ⋮ → “ติดตั้งแอป” ส่วน iPhone (Safari) กดปุ่มแชร์ → “เพิ่มไปยังหน้าจอโฮม” แล้วใช้ได้แม้ไม่มีเน็ต</li>
@@ -522,7 +550,6 @@ const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const CHK='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',X='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',PLUS='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-window.medTray={doses:[],tap:k=>{const d=dosesFor(dkey(new Date())).find(x=>x.k===k);if(d)toggle(k,!d.taken)}};
 let lang='th';try{lang=localStorage.getItem('medlang')||'th'}catch(e){}
 const tr=(th,en)=>lang==='en'?en:th;
 const UNIT={'เม็ด':'tablet','แคปซูล':'capsule','ช้อนชา':'tsp','มล.':'ml','หยด':'drop','ซอง':'sachet','ครั้ง':'dose'};
@@ -554,7 +581,7 @@ const MINUS='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 
 const CHEV='<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg>',closedG=new Set();
 const PEN='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>';
 const ICO=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const PICO={am:ICO('M3 18h18M7 18a5 5 0 0110 0M12 5v4M4.5 10.5L6.5 12M19.5 10.5L17.5 12'),noon:ICO('M12 8a4 4 0 100 8 4 4 0 000-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4'),pm:ICO('M3 18h18M7 18a5 5 0 0110 0M12 5v4M9.5 7L12 9.5 14.5 7'),night:ICO('M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z')};
+const PICO={box:ICO('M4 8h16v11H4zM8 8V5h8v3M9 13.5h6'),am:ICO('M3 18h18M7 18a5 5 0 0110 0M12 5v4M4.5 10.5L6.5 12M19.5 10.5L17.5 12'),noon:ICO('M12 8a4 4 0 100 8 4 4 0 000-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4'),pm:ICO('M3 18h18M7 18a5 5 0 0110 0M12 5v4M9.5 7L12 9.5 14.5 7'),night:ICO('M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z')};
 const GRACE=60; // minutes after the scheduled time a dose still counts as "due" rather than missed
 
 // older versions stored one person's data at the top level; wrap it as the first profile
@@ -614,6 +641,70 @@ function status(d,isToday){
 const mealCls=v=>/หลัง|พร้อม/.test(v)?'after':/นอน/.test(v)?'night':'';
 const doseText=m=>esc(m.amt||'1')+' '+esc(uL(m.unit||'เม็ด'))+(m.meal?` <span class="mb ${mealCls(m.meal)}">${esc(mL(m.meal))}</span>`:'');
 const noteText=m=>m.note?`<div class="mnote">${esc(m.note)}</div>`:'';
+
+/* ---------- the pill box on the Today screen ---------- */
+// one entry per slot of the real box: light colour, lid colour
+const SLOTS=[['#ff3b3b','#f8ccd0'],['#2fd45a','#cdeed9'],['#3b82f6','#c3cff0'],['#f5c518','#efe3b4']];
+// slot -> medicine: the real box's own map for the person it is linked to, otherwise the first medicines in the list
+function slotMeds(){
+  const own=PB&&pbOwner()===prof(),L=S.meds.filter(m=>!m.prn&&!ended(m));
+  return SLOTS.map((_,i)=>own?S.meds.find(m=>m.id===PB.map[i]&&!m.prn):L[i]);
+}
+const sn=i=>i<0?'':`<span class="sn" style="--c:${SLOTS[i][0]};--l:${SLOTS[i][1]}" aria-label="${tr('ช่อง','Slot')} ${i+1}">${i+1}</span>`;
+const PARTS=()=>[['am',0,tr('เช้า','Morning')],['noon',660,tr('กลางวัน','Midday')],['pm',900,tr('เย็น','Evening')],['night',1140,tr('ก่อนนอน','Night')]];
+const setText=(el,h)=>{if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}};
+function renderBox(ds){
+  const al=$('#alarm [data-act=takeAll]');$('#alarm').classList.toggle('own',!!al&&al.dataset.k.split('|').every(k=>k.startsWith(prof().id+'~')));
+  const at=slotMeds(),slotOf=d=>at.indexOf(d.m),st=d=>status(d,true);
+  const due=ds.filter(d=>st(d)==='due'),up=ds.find(d=>st(d)==='up'),miss=ds.filter(d=>st(d)==='miss').length,done=ds.filter(d=>d.taken).length;
+  const now=due.length?due:up?ds.filter(d=>d.t===up.t&&!d.taken):[],pick=now[0];
+  const nums=at.flatMap((m,i)=>m&&now.some(d=>d.m===m)?i+1:[]),out=now.filter(d=>slotOf(d)<0).length;
+  const say=nums.join(', ').replace(/, (\d+)$/,tr(' และ $1',' & $1')),extra=n=>tr(`นอกกล่อง ${n} ตัว`,`${n} outside the box`);
+  let a,b;
+  if(!S.meds.length){a=tr('ยังไม่มียา','No medicines');b=tr('เพิ่มยาแล้วกล่องจะเตือนให้','Add one to start')}
+  else if(!ds.length){a=tr('วันนี้','Today');b=tr('ไม่มียาตามเวลา','No scheduled doses')}
+  else if(pick){
+    const part=PARTS().filter(p=>mins(pick.t)>=p[1]).pop()[2],left=mins(pick.t)-nowMin();
+    a=due.length?`${pick.t} ${part}`:tr(`ต่อไป ${pick.t}`,`Next ${pick.t}`);
+    b=(nums.length?tr(due.length?'กินช่อง ':'ช่อง ',due.length?'Take slot ':'Slot ')+say+(out?' + '+extra(out):''):extra(out))
+      +(due.length?'':'<br>'+(left<60?tr(`อีก ${left} นาที`,`in ${left} min`):tr(`อีก ${Math.floor(left/60)} ชม. ${left%60} นาที`,`in ${Math.floor(left/60)} h ${left%60} min`)));
+  }else if(done===ds.length){a=tr('กินครบแล้ว','All taken');b=tr('เก่งมาก พรุ่งนี้เจอกัน','Well done! See you tomorrow')}
+  else{a=tr(`เลยเวลา ${miss} มื้อ`,`${miss} missed`);b=tr('ถ้ากินแล้ว ติ๊กในรายการด้านล่าง','Tick below if you took them')}
+  setText($('#lcd'),`<b>${esc(a)}</b><span>${b}</span>`);
+  // lids animate, so slots are built once and then only updated
+  const el=$('#slots');
+  if(el.children.length!==SLOTS.length)el.innerHTML=SLOTS.map(([c,l],i)=>`<button class="slot" data-slot="${i}" style="--c:${c};--l:${l}"><i class="led"></i><span class="well"><span class="in"></span><span class="lid"><b>${i+1}</b><span></span></span></span><span class="ss"></span></button>`).join('');
+  at.forEach((m,i)=>{
+    const L=ds.filter(d=>d.m===m),lit=L.filter(d=>st(d)==='due'),past=L.filter(d=>st(d)!=='up').pop(),next=L.find(d=>st(d)==='up');
+    const s=!m?'free':!L.length?'none':lit.length?'due':past?st(past):'up',e=el.children[i];
+    const nxt=next?`<br>${tr('ต่อไป','next')} ${esc(next.t)}`:'';
+    const lab={free:tr('ว่าง','Empty'),none:tr('วันนี้ไม่มี','Not today'),due:tr('ถึงเวลา','Due now'),done:tr('กินแล้ว','Taken')+nxt,miss:tr('เลยเวลา','Missed')+nxt,up:next?esc(next.t):''}[s];
+    e.className='slot '+s;e.disabled=s==='none';
+    // a lit slot ticks only itself; any other slot leads to its row in the list, or to adding a medicine
+    if(lit.length){e.dataset.act='takeAll';e.dataset.k=lit.map(d=>d.k).join('|')}else{delete e.dataset.act;delete e.dataset.k}
+    setText(e.querySelector('.lid span'),m?esc(m.name):PLUS);
+    setText(e.querySelector('.ss'),lab);
+    if(s==='done')setText(e.querySelector('.in'),CHK+esc(past.taken));
+    e.setAttribute('aria-label',`${tr('ช่อง','Slot')} ${i+1} ${m?m.name:''} ${lab.replace('<br>',' ')}${lit.length?tr(' แตะเพื่อบันทึกว่ากินช่องนี้แล้ว',' tap to mark this slot as taken'):!m?tr(' แตะเพื่อเพิ่มยา',' tap to add a medicine'):''}`);
+  });
+  const lit=due.filter(d=>slotOf(d)>=0),ok=$('#okBtn');ok.disabled=!lit.length;ok.dataset.k=lit.map(d=>d.k).join('|');
+  setText($('#nowl'),[...now].sort((x,y)=>(slotOf(x)+99)%99-(slotOf(y)+99)%99).map(d=>{const i=slotOf(d);return `<li>${i<0?'<span class="sn x">•</span>':sn(i)}<div>${esc(d.m.name)}<small>${doseText(d.m)}${i<0?' · '+tr('นอกกล่อง ติ๊กด้านล่าง','outside the box, tick below'):''}</small></div></li>`}).join(''));
+  $('#bxName').textContent=tr(`กล่องยา ${SLOTS.length} ช่อง`,`Pill box · ${SLOTS.length} slots`);
+  if(pick)sayNext=sayText(now,pick.t,!!due.length);
+  setText($('#nextActs'),!S.meds.length?`<button data-act="add">${PLUS}${tr('เพิ่มยาตัวแรก','Add your first medicine')}</button><button class="soft" data-act="sample">${tr('ลองด้วยตัวอย่าง','Try with samples')}</button>`
+    :pick?`<button data-act="speak">${SPK}${tr('ฟังเสียง','Listen')}</button>`:'');
+}
+$('#slots').onclick=e=>{
+  const b=e.target.closest('.slot');if(!b||b.dataset.act)return;
+  const m=slotMeds()[+b.dataset.slot];
+  if(!m){
+    if(PB&&pbOwner()===prof()){location.hash='meds';$('#pbSec').open=true;setTimeout(()=>$('#pbSec').scrollIntoView(),50)} // the real box's slots are assigned there
+    else{location.hash='meds';openForm()}
+    return}
+  const rows=[...$('#day').querySelectorAll('.tick')].filter(t=>t.dataset.k.startsWith(m.id+'@')),t=rows.find(t=>t.getAttribute('aria-pressed')!=='true')||rows.pop();
+  if(!t)return;
+  const li=t.closest('li');li.closest('details').open=true;li.scrollIntoView({block:'center',behavior:'smooth'});li.classList.add('hit');setTimeout(()=>li.classList.remove('hit'),2000);
+};
 
 function toggle(k,on,P=S,key=dkey(new Date())){
   const L=P.log[key]||(P.log[key]={});
@@ -703,38 +794,19 @@ function render(){
   const ds=dosesFor(key);
   const done=ds.filter(d=>d.taken).length;
 
-  // next dose card: text, count, 2D fallback row, and the 3D tray
-  const due=ds.filter(d=>status(d,true)==='due');
-  const up=ds.find(d=>status(d,true)==='up');
-  const pick=due[0]||up;
-  let txt,acts='';
-  if(!S.meds.length||!ds.length){txt=S.meds.length?`<div class="lab">${tr('วันนี้','Today')}</div><div class="what" style="font-size:22px;margin:6px 0">${tr('วันนี้ไม่มียาที่ต้องกินตามเวลา','No scheduled doses today')}</div>`:`<div class="lab">${tr('ยังไม่มีรายการยา','No medicines yet')}</div><div class="what" style="font-size:22px;margin:6px 0">${tr('เพิ่มยาและเวลากิน แล้วแอปจะเตือนให้','Add your medicines and times, and the app will remind you')}</div>`;
-    if(!S.meds.length)acts=`<button data-act="add">${PLUS}${tr('เพิ่มยาตัวแรก','Add your first medicine')}</button><button class="soft" data-act="sample">${tr('ลองด้วยตัวอย่าง','Try with samples')}</button>`}
-  else if(pick){
-    const isDue=!!due[0];const left=mins(pick.t)-nowMin();
-    const when=isDue?tr('ถึงเวลากินยาแล้ว','Time to take your medicine'):left<60?tr(`อีก ${left} นาที`,`In ${left} min`):tr(`อีก ${Math.floor(left/60)} ชม. ${left%60} นาที`,`In ${Math.floor(left/60)} h ${left%60} min`);
-    const same=(isDue?due:ds.filter(d=>d.t===pick.t&&!d.taken));
-    txt=`<div class="lab">${when}</div><div class="big">${esc(pick.t)}</div><div class="what">${same.map(d=>esc(d.m.name)).join(', ')}</div><div class="sub">${same.length===1?doseText(pick.m):same.length+tr(' รายการ',' medicines')}</div>`;
-    if(isDue)acts=`<button data-act="takeAll" data-k="${esc(same.map(d=>d.k).join('|'))}">${CHK}${same.length>1?tr('กินแล้วทั้งหมด','Taken all'):tr('กินแล้ว','Taken')}</button>`;
-    sayNext=sayText(same,pick.t,isDue);acts+=`<button data-act="speak">${SPK}${tr('ฟังเสียง','Listen')}</button>`;
-  }else txt=`<div class="lab">${tr('วันนี้','Today')}</div><div class="what" style="font-size:22px;margin:6px 0">${done===ds.length?tr('กินยาครบทุกมื้อแล้ว เก่งมาก','All doses taken. Well done!'):tr('ไม่มียาที่ต้องกินอีกวันนี้','No more doses today')}</div><div class="sub">${ds.length-done?tr('มี '+(ds.length-done)+' มื้อที่เลยเวลา ติ๊กได้ด้านล่างถ้ากินแล้ว',(ds.length-done)+' missed; tick below if you took them'):tr('พรุ่งนี้เจอกัน','See you tomorrow')}</div>`;
-  $('#next').className='next'+(due[0]?' due':'');
-  $('#nextText').innerHTML=txt;$('#nextActs').innerHTML=acts;
-  $('#count').textContent=(multi()?pname(prof())+' · ':'')+(ds.length?tr(`กินแล้ว ${done}/${ds.length}`,`Taken ${done}/${ds.length}`):'');
+  renderBox(ds);
+  $('#count').textContent=[multi()?pname(prof()):'',ds.length?tr(`กินแล้ว ${done}/${ds.length}`,`Taken ${done}/${ds.length}`):''].filter(Boolean).join(' · ');
   renderBar(key);renderStrip(key);
   $('#lineBtn').href='https://line.me/R/share?text='+encodeURIComponent(summary(ds,now));
   $('#lineBtn').hidden=!ds.length;
-  $('#fb').innerHTML=ds.map(d=>`<span class="${d.taken?'done':''}"><i style="background:${esc(d.m.color)}"></i>${esc(d.t)}</span>`).join('');
-  window.medTray.pc=prof().color;window.medTray.doses=ds.map(d=>({k:d.k,t:d.t,name:d.m.name,color:/^#[0-9a-f]{6}$/i.test(d.m.color)?d.m.color:'#ffd23f',cap:d.m.unit==='แคปซูล',n:/^(เม็ด|แคปซูล)$/.test(d.m.unit)?Math.min(3,Math.max(1,Math.round(parseFloat(d.m.amt)||1))):1,state:status(d,true)}));
-  dispatchEvent(new Event('meddoses'));
-
   // today list
-  const vk=vDay||key,vds=vDay?dosesFor(vDay):ds;
+  const at=slotMeds(),vds=vDay?dosesFor(vDay):ds;
   const row=d=>{const s=vDay?(d.taken?'done':vDay<key?'miss':'up'):status(d,true);const lab={done:tr('กินแล้ว ','Taken ')+esc(d.taken),due:tr('ถึงเวลา','Due now'),miss:vDay?tr('ไม่ได้ติ๊ก','Not ticked'):tr('เลยเวลา','Missed'),up:''}[s];
-    return `<li class="${s}">${mark(d.m)}<div><div class="t">${esc(d.t)}${lab?`<span class="st">${lab}</span>`:''}</div><div class="nm">${esc(d.m.name)}</div><div class="meta">${doseText(d.m)}</div>${noteText(d.m)}</div>${vDay?'':`<button class="tick" aria-pressed="${!!d.taken}" aria-label="${d.taken?tr('ยกเลิก','Undo'):tr('ทำเครื่องหมายว่ากินแล้ว','Mark as taken')} ${esc(d.m.name)} ${esc(d.t)}" data-k="${esc(d.k)}">${CHK}</button>`}</li>`};
-  const PARTS=[['am',0,tr('เช้า','Morning')],['noon',660,tr('กลางวัน','Midday')],['pm',900,tr('เย็น','Evening')],['night',1140,tr('ก่อนนอน','Night')]];
-  $('#day').innerHTML=(vDay?`<div class="peekh"><h2>${esc(new Date(vDay+'T12:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'}))}</h2><button class="ghost" data-day="${key}">${tr('กลับไปวันนี้','Back to today')}</button></div>`:'')+(vds.length?PARTS.map(([id,from,name],i)=>{const g=vds.filter(d=>mins(d.t)>=from&&(i===3||mins(d.t)<PARTS[i+1][1]));if(!g.length)return'';
-    return `<details class="grp" data-g="${id}"${closedG.has(id)?'':' open'}><summary>${CHEV}<h3>${PICO[id]}${name}</h3><span class="gc">${g.filter(d=>d.taken).length}/${g.length}</span></summary><ul class="day">${g.map(row).join('')}</ul></details>`}).join('')
+    return `<li class="${s}">${mark(d.m)}<div><div class="t">${esc(d.t)}${lab?`<span class="st">${lab}</span>`:''}</div><div class="nm">${sn(at.indexOf(d.m))} ${esc(d.m.name)}</div><div class="meta">${doseText(d.m)}</div>${noteText(d.m)}</div>${vDay?'':`<button class="tick" aria-pressed="${!!d.taken}" aria-label="${d.taken?tr('ยกเลิก','Undo'):tr('ทำเครื่องหมายว่ากินแล้ว','Mark as taken')} ${esc(d.m.name)} ${esc(d.t)}" data-k="${esc(d.k)}">${CHK}</button>`}</li>`};
+  // today: medicines that don't fit the box come first, right under it
+  const outs=vDay?[]:vds.filter(d=>!at.includes(d.m)),grp=(id,ico,name,g)=>`<details class="grp" data-g="${id}"${closedG.has(id)?'':' open'}><summary>${CHEV}<h3>${ico}${name}</h3><span class="gc">${g.filter(d=>d.taken).length}/${g.length}</span></summary><ul class="day">${g.map(row).join('')}</ul></details>`;
+  $('#day').innerHTML=(vDay?`<div class="peekh"><h2>${esc(new Date(vDay+'T12:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'}))}</h2><button class="ghost" data-day="${key}">${tr('กลับไปวันนี้','Back to today')}</button></div>`:'')+(vds.length?(outs.length?grp('out',PICO.box,tr('ยานอกกล่อง','Outside the box'),outs):'')+PARTS().map(([id,from,name],i,P)=>{const g=vds.filter(d=>!outs.includes(d)&&mins(d.t)>=from&&(i===3||mins(d.t)<P[i+1][1]));
+    return g.length?grp(id,PICO[id],name,g):''}).join('')
     :`<p class="note">${S.meds.length?vDay?tr('ไม่มียาตามเวลาในวันนั้น','No scheduled doses on this day'):tr('วันนี้ไม่มียาที่ต้องกินตามเวลา','No scheduled doses today'):tr('ยังไม่มียาในรายการ ไปที่แท็บ “ยาของฉัน” เพื่อเพิ่ม','No medicines yet. Go to “My meds” to add one.')}</p>`);
   renderRefill();renderPrn();renderAppts();renderVitals();boxTick();
 
@@ -744,7 +816,7 @@ function render(){
     const stk=typeof m.stock==='number'
       ?`<div class="stk"><button data-stk="${esc(m.id)}" data-d="-1" aria-label="${tr('ลดยาคงเหลือ 1','Decrease by 1')}">${MINUS}</button><output class="${low?'low':''}">${tr('เหลือ','Left:')} ${esc(m.stock)} ${esc(uL(m.unit))}${dl!=null?tr(` (~${dl} วัน)`,` (~${dl} days)`):''}</output><button data-stk="${esc(m.id)}" data-d="1" aria-label="${tr('เพิ่มยาคงเหลือ 1','Increase by 1')}">${PLUS}</button><button data-stk="${esc(m.id)}" data-d="10">+10</button>${low?`<span class="low">${tr('ใกล้หมด','Running low')}</span>`:''}</div>`
       :`<div class="stk"><button data-stk="${esc(m.id)}" data-d="0">${PLUS}${tr('นับยาคงเหลือ','Track pills left')}</button></div>`;
-    return `<div class="med">${mark(m)}<div><div class="nm">${esc(m.name)}</div><div class="note">${doseText(m)}</div>${sc?`<div class="note">${esc(sc)}</div>`:''}${noteText(m)}</div><button class="ghost" data-edit="${esc(m.id)}" aria-label="${tr('แก้ไข','Edit')} ${esc(m.name)}">${tr('แก้ไข','Edit')}</button>${m.times.length?`<div class="times" style="grid-column:1/-1">${m.times.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>`:''}${stk}</div>`}).join('')
+    return `<div class="med">${mark(m)}<div><div class="nm">${sn(at.indexOf(m))} ${esc(m.name)}</div><div class="note">${doseText(m)}</div>${sc?`<div class="note">${esc(sc)}</div>`:''}${noteText(m)}</div><button class="ghost" data-edit="${esc(m.id)}" aria-label="${tr('แก้ไข','Edit')} ${esc(m.name)}">${tr('แก้ไข','Edit')}</button>${m.times.length?`<div class="times" style="grid-column:1/-1">${m.times.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>`:''}${stk}</div>`}).join('')
     :`<div class="empty"><p>${tr('ยังไม่มีรายการยา','No medicines yet')}</p><button class="pri" data-act="add">${PLUS}${tr('เพิ่มยาตัวแรก','Add your first medicine')}</button></div>`;
 
   // history
@@ -1032,7 +1104,8 @@ function toast(msg,undo,ms=5000){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-act]');if(!b)return;
   if(b.dataset.k&&b.classList.contains('tick'))toggle(b.dataset.k,b.getAttribute('aria-pressed')!=='true');
-  else if(b.dataset.act==='takeAll'){b.dataset.k.split('|').forEach(k=>{const[pid,kk]=k.includes('~')?k.split('~'):[null,k];const p=pid&&ALL.profiles.find(x=>x.id===pid);toggle(kk,true,p?p.data:S)});hideAlarm()}
+  else if(b.dataset.act==='takeAll'){const took=b.dataset.k.split('|');took.forEach(k=>{const[pid,kk]=k.includes('~')?k.split('~'):[null,k];const p=pid&&ALL.profiles.find(x=>x.id===pid);toggle(kk,true,p?p.data:S)});alarmDone();
+    if(b.closest('#next')){const P=S,key=dkey(new Date());toast(tr('บันทึกแล้วว่ากินยา','Marked as taken'),()=>took.forEach(k=>toggle(k,false,P,key)))}}
   else if(b.dataset.day){vDay=b.dataset.day;render()}
   else if(b.dataset.prof){if(b.dataset.prof!==ALL.cur)useProfile(b.dataset.prof)}
   else if(b.dataset.act==='speak')speak(sayNext);
@@ -1078,6 +1151,11 @@ $('#testBtn').onclick=async()=>{try{ctx=ctx||new (window.AudioContext||window.we
 
 let ring=null;
 function hideAlarm(){$('#alarm').hidden=true;clearInterval(ring);ring=null}
+// close the alarm only when everything it names is ticked
+function alarmDone(){
+  const b=$('#alarm [data-act=takeAll]');
+  if(b&&b.dataset.k.split('|').every(x=>{const[pid,k]=x.split('~'),p=ALL.profiles.find(y=>y.id===pid);return p&&(p.data.log[dkey(new Date())]||{})[k]}))hideAlarm();
+}
 function check(){
   render();
   const key=dkey(new Date()),n=Date.now();
@@ -1088,8 +1166,8 @@ function check(){
   due.forEach(d=>alerted.add(ak(d)));
   const late=nowMin()-mins(due[0].t);
   const a=$('#alarm');
-  a.innerHTML=`<b>${late>=15?tr(`เตือนซ้ำ: ยังไม่ได้ติ๊ก (เลยมา ${late} นาที)`,`Reminder: not ticked yet (${late} min late)`):tr('ถึงเวลากินยา','Time for your medicine')} ${esc(due[0].t)}</b><div>${due.map(d=>`<div class="nm" style="margin-top:8px">${mark(d.m)}<span>${multi()?`<span class="who">${esc(pname(d.p))}</span>`:''}${esc(d.m.name)} · ${doseText(d.m)}${d.m.note?'<br><small>'+esc(d.m.note)+'</small>':''}</span></div>`).join('')}</div><div class="row"><button data-act="takeAll" data-k="${esc(due.map(id).join('|'))}">${CHK}${tr('กินแล้ว','Taken')}</button><button class="soft" id="snz">${tr('เตือนอีกใน 10 นาที','Remind me in 10 min')}</button></div>`;
-  a.hidden=false;
+  a.innerHTML=`<b>${late>=15?tr(`เตือนซ้ำ: ยังไม่ได้ติ๊ก (เลยมา ${late} นาที)`,`Reminder: not ticked yet (${late} min late)`):tr('ถึงเวลากินยา','Time for your medicine')} ${esc(due[0].t)}</b><div>${due.map(d=>`<div class="nm" style="margin-top:8px">${mark(d.m)}<span>${multi()?`<span class="who">${esc(pname(d.p))}</span>`:''}${esc(d.m.name)} · ${doseText(d.m)}${d.m.note?'<br><small>'+esc(d.m.note)+'</small>':''}</span></div>`).join('')}</div><div class="row"><button data-act="takeAll" data-k="${esc(due.map(id).join('|'))}">${CHK}${due.length>1?tr('กินแล้วทั้งหมด','Taken all'):tr('กินแล้ว','Taken')}</button><button class="soft" id="snz">${tr('เตือนอีกใน 10 นาที','Remind me in 10 min')}</button></div>`;
+  a.hidden=false;renderBox(dosesFor(key));
   $('#snz').onclick=()=>{due.forEach(d=>{snooze[id(d)]=Date.now()+600000;alerted.delete(ak(d))});hideAlarm()};
   beep();if(spkOn())speak(sayText(due,due[0].t,true));clearInterval(ring);ring=setInterval(beep,20000);setTimeout(()=>{clearInterval(ring)},180000);
   try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){}
@@ -1552,8 +1630,7 @@ function pbTaken(i,o){
   const P=pbOwner();if(!P)return;
   const ds=dosesFor(o.d,P.data).filter(d=>o.k.includes(d.k)&&!d.taken);if(!ds.length)return;
   ds.forEach(d=>toggle(d.k,true,P.data,o.d));
-  const b=$('#alarm [data-act=takeAll]');
-  if(b&&b.dataset.k.split('|').every(x=>{const[pid,k]=x.split('~'),p=ALL.profiles.find(y=>y.id===pid);return p&&(p.data.log[dkey(new Date())]||{})[k]}))hideAlarm();
+  alarmDone();
   toast(tr(`กดยืนยันที่กล่อง ${i} แล้ว: `,`Confirmed on box ${i}: `)+ds.map(d=>d.m.name).join(', '));
 }
 // one request for all boxes, so boxes due together light together
@@ -1593,13 +1670,13 @@ function pbUI(){
   $('#pbForm').hidden=!!PB;$('#pbOn').hidden=!PB;
   if(PB){
     const P=pbOwner(),opts=[['',tr('ไม่ใช้','Not used')],...(P?P.data.meds.filter(m=>!m.prn).map(m=>[m.id,m.name]):[])];
-    const h=PB.map.map((to,n)=>{const on=pbLive&&pbCur[n+1];return `<div class="pb${on?' on':''}" style="--c:${['#ff3b3b','#2fd45a','#3b82f6','#f5c518'][n]}"><i aria-hidden="true"></i><label>${tr('กล่อง','Box')} ${n+1}<select data-box="${n}">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===to?' selected':''}>${esc(t)}</option>`).join('')}</select></label><button class="ghost" data-pbt="${n+1}">${tr('ทดสอบไฟ','Test light')}</button><small>${!pbLive?tr('รอเชื่อมต่อ','Waiting to connect'):on?tr('กำลังแจ้งเตือน (รอกดยืนยัน)','Alerting (waiting for the button)'):tr('ปกติ','Idle')}</small></div>`}).join('');
+    const h=PB.map.map((to,n)=>{const on=pbLive&&pbCur[n+1];return `<div class="pb${on?' on':''}" style="--c:${SLOTS[n][0]}"><i aria-hidden="true"></i><label>${tr('กล่อง','Box')} ${n+1}<select data-box="${n}">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===to?' selected':''}>${esc(t)}</option>`).join('')}</select></label><button class="ghost" data-pbt="${n+1}">${tr('ทดสอบไฟ','Test light')}</button><small>${!pbLive?tr('รอเชื่อมต่อ','Waiting to connect'):on?tr('กำลังแจ้งเตือน (รอกดยืนยัน)','Alerting (waiting for the button)'):tr('ปกติ','Idle')}</small></div>`}).join('');
     if($('#pbRows').dataset.h!==h){$('#pbRows').innerHTML=h;$('#pbRows').dataset.h=h}
     if(!pbMsg&&!P){$('#pbNote').textContent=tr('โปรไฟล์ของกล่องนี้ถูกลบแล้ว กดเลิกเชื่อมแล้วเชื่อมใหม่','This box\'s profile was deleted. Disconnect and connect again.');return}
     $('#pbNote').textContent=pbMsg||(pbLive?tr('เชื่อมกล่องยาแล้ว ใช้กับ ','Pill box connected for ')+pname(P)+(PB.rt?'':tr(' · โหมดทดลอง ไม่มีการล็อกอิน',' · test mode, no sign-in')):tr('กำลังเชื่อม…','Connecting…'));
   }else $('#pbNote').textContent=pbMsg;
 }
-$('#pbRows').onchange=e=>{PB.map[+e.target.dataset.box]=e.target.value;pbStore();boxTick()};
+$('#pbRows').onchange=e=>{PB.map[+e.target.dataset.box]=e.target.value;pbStore();render()};
 $('#pbRows').onclick=e=>{const b=e.target.closest('[data-pbt]');if(b)pbTest([+b.dataset.pbt])};
 $('#pbAm').onclick=()=>{
   const P=pbOwner(),l=[1,2,3,4].filter(i=>P&&P.data.meds.some(m=>m.id===PB.map[i-1]&&m.times.some(t=>mins(t)<660)));
@@ -1620,198 +1697,17 @@ $('#pbBtn').onclick=async()=>{
     }
     const r=await fetch(url+'/pill_box.json'+q);
     if(!r.ok)return say(r.status===401||r.status===403?tr('ฐานข้อมูลไม่อนุญาต ตรวจ Rules','The database refused access. Check its rules.'):tr('ไม่พบฐานข้อมูลนี้ ตรวจ databaseURL','Database not found. Check databaseURL.'));
-    PB={url,key:key||'',rt,pid:prof().id,map:[0,1,2,3].map(i=>(S.meds.filter(m=>!m.prn&&!ended(m))[i]||{}).id||''),on:{}};pbCur={};pbMsg='';pbStore();$('#pbPw').value=$('#pbCfg').value='';boxTick();
+    PB={url,key:key||'',rt,pid:prof().id,map:[0,1,2,3].map(i=>(S.meds.filter(m=>!m.prn&&!ended(m))[i]||{}).id||''),on:{}};pbCur={};pbMsg='';pbStore();$('#pbPw').value=$('#pbCfg').value='';render();
   }catch(e){say(tr('เชื่อมไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่','Could not connect. Check the internet and try again.'))}
   finally{$('#pbBtn').disabled=false}
 };
-$('#pbOff').onclick=()=>{pbClose();PB=null;pbTok=null;pbMsg='';pbStore();pbUI()};
+$('#pbOff').onclick=()=>{pbClose();PB=null;pbTok=null;pbMsg='';pbStore();pbUI();render()};
 addEventListener('online',boxTick);
-pbUI();boxTick();
+pbUI();render();
 /* ---------- end smart pill box ---------- */
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 }
-</script>
-<script type="module">
-// 3D pill organiser: one compartment per dose today. A hinged lid snaps shut when a dose is taken; the due compartment glows.
-const box=document.getElementById('tray');
-try{
-  const T=await import('./three.module.min.js');
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
-  R.setPixelRatio(Math.min(devicePixelRatio||1,2));
-  // neutral tone mapping keeps pill colours true to what the user picked
-  R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;
-  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
-  box.prepend(R.domElement);R.domElement.setAttribute('aria-hidden','true');
-  const scene=new T.Scene();
-  const cam=new T.PerspectiveCamera(26,1,.5,80),VIEW=new T.Vector3(0,7,6.2).normalize();
-  // studio reflections: a tiny room of glowing panels baked once into an environment map (no extra files to load)
-  {const env=new T.Scene(),own=[];
-   const add=(g,c,s,p)=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(s),side:T.BackSide}));if(p){m.material.side=T.DoubleSide;m.position.set(...p);m.lookAt(0,0,0)}env.add(m);own.push(m)};
-   add(new T.BoxGeometry(12,12,12),0x262d4a,1);
-   add(new T.PlaneGeometry(6,3),0xfff1dc,6,[-2.5,5,2.5]);  // big softbox, same side as the key light
-   add(new T.PlaneGeometry(2,6),0xc8d6ff,3,[5.5,1.5,-1]);  // cool strip for edge highlights
-   add(new T.PlaneGeometry(9,2),0xffffff,1.4,[0,-1,5.5]);  // low front bounce
-   const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(env,.04).texture;pm.dispose();
-   own.forEach(m=>{m.geometry.dispose();m.material.dispose()})}
-  scene.add(new T.HemisphereLight(0xffffff,0x2a3570,.4));
-  const key=new T.DirectionalLight(0xfff1dc,2.3);key.position.set(-3,8,4);key.castShadow=true;
-  key.shadow.mapSize.set(1024,1024);key.shadow.radius=5;key.shadow.bias=-.0012;key.shadow.normalBias=.015;
-  scene.add(key,key.target);
-  const rim=new T.DirectionalLight(0xbcd0ff,.9);rim.position.set(4,3,-5);scene.add(rim);
-  const glow=new T.PointLight(0xff8a5c,0,2.4,1.6);scene.add(glow); // always present so shaders never recompile
-  const ground=new T.Mesh(new T.PlaneGeometry(40,20),new T.ShadowMaterial({opacity:.4,color:0x060a24}));
-  ground.rotation.x=-Math.PI/2;ground.position.y=-.02;ground.receiveShadow=true;scene.add(ground);
-  const canvasTex=(w,h,draw,srgb=true)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
-  const dataTex=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n);
-    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=Math.max(0,Math.min(255,f(x/(n-1),y/(n-1))*255)),i=(y*n+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}
-    g.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t};
-  // soft contact shadow under the whole tray
-  const blobMat=new T.MeshBasicMaterial({color:0x040820,transparent:true,opacity:.7,depthWrite:false,alphaMap:dataTex(64,(u,v)=>{const d=Math.hypot(u-.5,v-.5)*2;return Math.max(0,1-d)**1.6})});
-  // ambient occlusion inside each well: dark toward the walls, clear in the middle
-  const aoMat=new T.MeshBasicMaterial({color:0x101830,transparent:true,opacity:.5,depthWrite:false,alphaMap:dataTex(64,(u,v)=>{const e=Math.min(u,1-u,v,1-v);return Math.max(0,1-e/.22)**2})});
-  // fine speckle so tablets read as pressed powder rather than smooth plastic
-  const grain=dataTex(64,()=>.5+(Math.random()-.5)*.6);grain.repeat.set(3,3);
-
-  const rr=(w,h,r)=>{const s=new T.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s};
-  const W=1.05,D=1.25,H=.34,GAP=.14,FLOOR=.07; // compartment width/depth, tray height
-  const trayMat=new T.MeshPhysicalMaterial({color:0xf4f2ee,roughness:.5,clearcoat:.3,clearcoatRoughness:.45,sheen:.3,sheenRoughness:.6,sheenColor:new T.Color(0xffffff)});
-  const lidMat=new T.MeshPhysicalMaterial({color:0x6fd8aa,roughness:.14,metalness:0,opacity:.72,transparent:true,clearcoat:1,clearcoatRoughness:.06,depthWrite:false});
-  const decal=o=>new T.MeshBasicMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,...o});
-  const checkMat=decal({map:canvasTex(160,160,(g,w,h)=>{g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=16;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(50,h/2+4);g.lineTo(72,h/2+26);g.lineTo(112,h/2-22);g.stroke()})});
-  const ringMat=new T.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.9,depthWrite:false});
-  const shellMat=new T.MeshPhysicalMaterial({color:0xf7f5f0,roughness:.22,clearcoat:1,clearcoatRoughness:.1});
-  const scoreMat=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.18,depthWrite:false});
-  // capsule halves and the bevelled tablet are lathed profiles (points bottom to top so normals face out)
-  const CR=.15,CL=.34,capPts=(r,l)=>{const p=[new T.Vector2(r,0)];for(let i=0;i<=8;i++){const a=i/8*Math.PI/2;p.push(new T.Vector2(r*Math.cos(a),l/2+r*Math.sin(a)))}return p};
-  const bodyG=new T.LatheGeometry(capPts(CR,CL),20);bodyG.rotateZ(-Math.PI/2);
-  // the coloured cap is slightly wider and slides over the body, giving the real seam ridge
-  const capG=new T.LatheGeometry([new T.Vector2(CR*1.06,-.04),...capPts(CR*1.06,CL*.9)],20);capG.rotateZ(Math.PI/2);
-  const tabG=new T.LatheGeometry([[0,-.065],[.2,-.065],[.24,-.055],[.26,-.03],[.262,0],[.26,.03],[.24,.055],[.2,.065],[.1,.072],[0,.074]].map(p=>new T.Vector2(...p)),40);
-  const scoreG=new T.BoxGeometry(.36,.006,.026);
-  const ringG=new T.TorusGeometry(.46,.03,8,48);ringG.rotateX(Math.PI/2);
-  const plane=new T.PlaneGeometry(1,1);plane.rotateX(-Math.PI/2);
-  const LW=W+GAP*.75,LD=D+2*GAP-.03,LT=.045;
-  // rounded, bevelled lid; the hinge sits on its back edge
-  const lidG=new T.ExtrudeGeometry(rr(LW,LD,.2),{depth:LT-.02,bevelEnabled:true,bevelThickness:.01,bevelSize:.012,bevelSegments:2,curveSegments:8});lidG.rotateX(-Math.PI/2);lidG.translate(0,.01,LD/2);
-  const downG=plane.clone();downG.rotateX(Math.PI);
-  const hingeG=new T.CylinderGeometry(.035,.035,LW*.55,12);hingeG.rotateZ(Math.PI/2);
-  const shared=[bodyG,capG,tabG,scoreG,ringG,lidG,hingeG,plane,downG];
-  const grey=new T.Color(0x8a8f9e),OPEN=-3.02; // open lids fold back to lie almost flat behind the tray
-  let group=null,items=[],last='',anim=0,visible=true,bounds=null;
-  const labels=[];
-  const labelState=(l,d)=>{l.style.textDecoration=d.state==='miss'?'line-through':'';l.style.color=d.state==='done'||d.state==='miss'?'var(--mute)':''};
-  // missed doses fade toward grey and lose their shine
-  const paint=it=>{const miss=it.d.state==='miss';it.mat.color.copy(it.base);if(miss)it.mat.color.lerp(grey,.45);it.mat.clearcoat=miss?0:it.d.cap?1:.35;it.mat.roughness=miss?.7:it.d.cap?.18:.42};
-  // where pills rest inside a compartment, for 1 to 3 pills
-  const SPOT=[[[0,0]],[[-.18,-.1],[.17,.15]],[[-.2,-.14],[.2,-.1],[0,.2]]];
-
-  function build(ds){
-    if(group){scene.remove(group);group.traverse(o=>{if(o.geometry&&!shared.includes(o.geometry))o.geometry.dispose();for(const m of [].concat(o.material||[]))if(m.userData.own){if(m.map)m.map.dispose();m.dispose()}})}
-    labels.forEach(l=>l.remove());labels.length=0;items=[];
-    group=new T.Group();scene.add(group);
-    const empty=!ds.length;if(empty)ds=[0,1,2].map(i=>({k:'',t:'',color:'#ffffff',state:'up',ph:1,n:1}));
-    const n=ds.length;
-    const tw=n*W+(n+1)*GAP,td=D+2*GAP;
-    // tray body with one well per dose (holes in an extruded rounded rect)
-    const shape=rr(tw,td,.28);
-    ds.forEach((d,i)=>{const x=-tw/2+GAP+W/2+i*(W+GAP);shape.holes.push(new T.Path(rr(W,D,.2).getPoints(6).map(v=>new T.Vector2(v.x+x,v.y))))});
-    const body=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:H,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:4,curveSegments:10}),trayMat);
-    body.rotation.x=-Math.PI/2;body.castShadow=true;body.receiveShadow=true;group.add(body);
-    const floor=new T.Mesh(new T.ExtrudeGeometry(rr(tw,td,.28),{depth:FLOOR,bevelEnabled:false}),trayMat);
-    floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;group.add(floor);
-    const blob=new T.Mesh(plane,blobMat);blob.scale.set(tw+.9,1,td+1.6);blob.position.set(0,-.015,-.4);group.add(blob);
-    ds.forEach((d,i)=>{
-      const x=-tw/2+GAP+W/2+i*(W+GAP);
-      const ao=new T.Mesh(plane,aoMat);ao.scale.set(W,1,D);ao.position.set(x,FLOOR+.002,0);group.add(ao);
-      const mat=new T.MeshPhysicalMaterial({color:new T.Color(d.color),roughness:.4,clearcoat:.35,clearcoatRoughness:.3});mat.userData.own=true;
-      if(!d.cap){mat.bumpMap=grain;mat.bumpScale=.6}
-      const pill=new T.Group(),cnt=Math.min(3,Math.max(1,d.n||1));
-      SPOT[cnt-1].forEach(([sx,sz],j)=>{
-        const one=new T.Group();
-        if(d.cap){const a=new T.Mesh(capG,mat),b=new T.Mesh(bodyG,shellMat);one.add(a,b);one.position.set(sx,FLOOR+CR*1.06,sz);one.rotation.y=.3+j*1.7}
-        else{const t=new T.Mesh(tabG,mat),s=new T.Mesh(scoreG,scoreMat);s.position.y=.075;t.add(s);one.add(t);one.position.set(sx,FLOOR+.066,sz);one.rotation.set(j?(.05*j):0,.5+j*2.1,j===1?.08:0)}
-        one.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});pill.add(one)});
-      pill.position.set(x,0,0);group.add(pill);
-      // hinged lid: the time is printed on the inside (seen when open), a check mark on top (seen when closed)
-      const lid=new T.Mesh(lidG,lidMat);lid.castShadow=true;
-      const hinge=new T.Group();hinge.position.set(x,H+.05,-td/2+.015);hinge.add(lid);group.add(hinge);
-      const chk=new T.Mesh(plane,checkMat);chk.scale.set(LW*.62,1,LW*.62);chk.position.set(0,LT+.004,LD/2);hinge.add(chk);
-      if(d.t){const tm=decal({map:canvasTex(256,128,(g,w,h)=>{g.fillStyle='rgba(10,55,35,.7)';g.font='700 58px Anuphan, system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(d.t,w/2,h/2)})});tm.userData.own=true;
-        const txt=new T.Mesh(downG,tm);txt.scale.set(LW*.8,1,LW*.4);txt.position.set(0,-.004,LD/2);hinge.add(txt)}
-      const pin=new T.Mesh(hingeG,trayMat);pin.position.set(x,H+.05,-td/2+.015);pin.castShadow=true;group.add(pin);
-      const ring=new T.Mesh(ringG,ringMat);ring.position.set(x,FLOOR+.03,0);group.add(ring);
-      const it={d,pill,hinge,lid,pin,ring,x,mat,base:mat.color.clone(),lidT:d.state==='done'?1:0,e:reduce?1:-i*.12};
-      applyLid(it);ring.visible=d.state==='due';paint(it);
-      items.push(it);
-      if(d.ph)return;const l=document.createElement('span');l.className='lbl';l.textContent=d.t;labelState(l,d);box.append(l);labels.push(l);
-    });
-    // the corners the camera must keep in view: tray, pill height, and the open lids lying behind
-    bounds=[];for(const bx of [-tw/2-.06,tw/2+.06])for(const by of [0,.9])for(const bz of [-td/2-LD*.97,td/2+.06])bounds.push(new T.Vector3(bx,by,bz));
-    fit(tw,td);
-  }
-  function applyLid(it){
-    const t=it.lidT;if(it.d.ph){it.hinge.visible=it.pill.visible=it.pin.visible=false;return}
-    const e=t*t*(3-2*t);it.hinge.rotation.x=OPEN*(1-e);it.pill.visible=t<.98;
-  }
-  let tw0=0,td0=0;const tmp=new T.Vector3();
-  function fit(tw=tw0,td=td0){
-    tw0=tw;td0=td;
-    const w=box.clientWidth,h=box.clientHeight;if(!w||!h||!bounds)return;
-    R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
-    // pull the camera back until every corner fits, leaving the bottom strip for the time labels
-    const tgt=new T.Vector3(0,.15,-LD*.42);let lo=2,hi=90;
-    for(let k=0;k<22;k++){const mid=(lo+hi)/2;cam.position.copy(tgt).addScaledVector(VIEW,mid);cam.lookAt(tgt);cam.updateMatrixWorld();
-      const ok=bounds.every(p=>{tmp.copy(p).project(cam);return Math.abs(tmp.x)<.95&&tmp.y<.96&&tmp.y>-.74});ok?hi=mid:lo=mid}
-    cam.position.copy(tgt).addScaledVector(VIEW,hi);cam.lookAt(tgt);cam.updateMatrixWorld();
-    const sc=key.shadow.camera;Object.assign(sc,{left:-tw/2-1,right:tw/2+1,top:td+LD,bottom:-td-LD,near:.5,far:20});sc.updateProjectionMatrix();
-    items.forEach((it,i)=>{if(!labels[i])return;const v=tmp.set(it.x,0,td/2+.12).project(cam);labels[i].style.left=((v.x+1)/2*w)+'px';labels[i].style.top=Math.min(h-18,(1-v.y)/2*h+4)+'px'});
-    draw();
-  }
-  function draw(){R.render(scene,cam)}
-  let t0=performance.now();
-  function loop(now){
-    anim=0;const dt=Math.min(.05,(now-t0)/1000);t0=now;let more=false,lit=null;const s=now/1000;
-    for(const it of items){
-      const tgt=it.d.state==='done'?1:0;
-      if(Math.abs(it.lidT-tgt)>.001){it.lidT+=Math.sign(tgt-it.lidT)*Math.min(Math.abs(tgt-it.lidT),dt*2.6);applyLid(it);more=true}
-      let y=0;
-      if(it.e<1){it.e=Math.min(1,it.e+dt*2.6);const k=Math.max(0,it.e);y+=(1-k)**3*1.3;more=true} // pills drop in one by one
-      if(it.d.state==='due'){lit=it;if(!reduce){y+=.07+Math.sin(s*3)*.05;it.pill.rotation.y=Math.sin(s*1.1)*.5;it.ring.material.opacity=.55+.35*Math.sin(s*3);more=true}}
-      it.pill.position.y=y;
-    }
-    // warm light breathes inside the compartment that is due now
-    if(lit){glow.position.set(lit.x,.85,.15);glow.intensity=reduce?2.4:2.2+1.1*Math.sin(s*3)}else glow.intensity=0;
-    draw();
-    if(more&&visible)anim=requestAnimationFrame(loop);
-  }
-  const kick=()=>{if(!anim&&visible){t0=performance.now();anim=requestAnimationFrame(loop)}};
-  function update(){
-    const mt=window.medTray||{},ds=mt.doses||[];
-    // tray picks up a hint of the active person's colour, so switching profiles is visible at a glance
-    trayMat.color.set(0xf4f2ee);if(/^#[0-9a-f]{6}$/i.test(mt.pc||''))trayMat.color.lerp(new T.Color(mt.pc),.14);
-    const sig=JSON.stringify(ds.map(d=>[d.k,d.color,d.cap,d.n]));
-    if(sig!==last){last=sig;build(ds)}
-    else if(ds.length)items.forEach((it,i)=>{it.d=ds[i];it.ring.visible=ds[i].state==='due';paint(it);labelState(labels[i],ds[i])});
-    box.classList.add('is3d');kick();
-  }
-  addEventListener('meddoses',update);
-  new ResizeObserver(()=>fit()).observe(box);
-  new IntersectionObserver(e=>{visible=e[0].isIntersecting&&!document.hidden;if(visible)kick()}).observe(box);
-  document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(visible)kick()});
-  // tap a compartment (or its closed lid) to toggle that dose
-  const ray=new T.Raycaster(),pt=new T.Vector2();
-  R.domElement.addEventListener('click',e=>{
-    const r=R.domElement.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
-    ray.setFromCamera(pt,cam);
-    const p=new T.Vector3();if(!ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-.2),p))return;
-    const it=items.find(it=>Math.abs(p.x-it.x)<W/2+GAP/2&&Math.abs(p.z)<D/2+.25);
-    if(it&&it.d.k&&window.medTray)window.medTray.tap(it.d.k);
-  });
-  R.domElement.style.cursor='pointer';
-  update();
-}catch(e){console.warn('3D tray unavailable, using 2D',e)}
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
