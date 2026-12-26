@@ -1,6 +1,6 @@
 # เตือนกินยา · Pill reminder
 
-Thai/English medication reminder PWA for mobile. Works offline, installs to the home screen, with a 3D pill box and a daily LINE summary for family.
+Thai/English medication reminder PWA for mobile. Works offline, installs to the home screen, with a Today screen that mirrors the 4-slot pill box, and a daily LINE summary for family.
 
 เว็บแอปเตือนกินยา ใช้ออฟไลน์ได้ ติดตั้งบนมือถือได้
 
