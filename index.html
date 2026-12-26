@@ -46,17 +46,21 @@ button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .bhead{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px;font-size:14px;font-weight:600;color:var(--mute)}
 .count{flex:none;background:var(--soft);color:var(--ink);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;white-space:nowrap}
 .slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}
-.slot{display:grid;grid-template:44px 118px auto/minmax(0,1fr);gap:4px;justify-content:stretch;justify-items:stretch;align-content:start;align-items:start;padding:0;background:none;border-radius:14px;text-align:center}
+.slot{display:grid;grid-template:44px 174px auto/minmax(0,1fr);gap:4px;justify-content:stretch;justify-items:stretch;align-content:start;align-items:start;padding:0;background:none;border-radius:14px;text-align:center}
 .slot:active{transform:none}
 .led{justify-self:center;align-self:center;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.7),transparent 45%),var(--c);opacity:.3;box-shadow:inset 0 -2px 3px rgba(0,0,0,.35)}
-.well{position:relative;height:118px;border-radius:12px;perspective:600px;background:linear-gradient(180deg,#9ea3ac,#d3d6db 60%,#e8eaed);box-shadow:inset 0 0 0 2px light-dark(#fff,#4a5368),inset 0 10px 14px -4px rgba(20,25,40,.55)}
+.well{position:relative;height:174px;border-radius:12px;perspective:600px;background:linear-gradient(180deg,#9ea3ac,#d3d6db 60%,#e8eaed);box-shadow:inset 0 0 0 2px light-dark(#fff,#4a5368),inset 0 10px 14px -4px rgba(20,25,40,.55)}
 .in{position:absolute;inset:14px 9px 10px;border-radius:9px;display:grid;place-content:center;justify-items:center;background:linear-gradient(180deg,#c3c7ce,#eceef1);color:#125c32;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.in svg.pills{position:absolute;left:-6px;bottom:2px;width:calc(100% + 12px);height:66px;overflow:visible}
+.in em{position:absolute;right:3px;bottom:3px;z-index:1;padding:0 5px;border-radius:7px;background:#fff;color:#2b2f38;font-size:14px;font-style:normal}
 .in .ic{width:30px;height:30px;stroke-width:3.2}
-.lid{position:absolute;inset:0;transform-origin:50% 0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,.1,.3,1.15);border-radius:10px 10px 12px 12px;background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 30%,rgba(0,0,0,.05)),var(--l);color:#2b2f38;box-shadow:inset 0 0 0 1.5px rgba(40,45,60,.16),0 3px 5px -2px rgba(20,25,40,.45);display:grid;grid-template-rows:auto 1fr;padding:6px 5px 16px;gap:2px}
+/* clear tinted plastic: the name sticker is solid, the rest shows the pills lying in the slot */
+.lid{position:absolute;inset:0;transform-origin:50% 0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,.1,.3,1.15);border-radius:10px 10px 12px 12px;background:linear-gradient(115deg,transparent 52%,rgba(255,255,255,.32) 53% 60%,transparent 61% 65%,rgba(255,255,255,.22) 66% 69%,transparent 70%),color-mix(in srgb,var(--l) 20%,transparent);color:#2b2f38;box-shadow:inset 0 0 0 1.5px rgba(40,45,60,.2),inset 0 0 0 4px color-mix(in srgb,var(--l) 75%,transparent),0 3px 5px -2px rgba(20,25,40,.45);padding:5px}
 .lid::after{content:"";position:absolute;left:50%;bottom:-5px;width:34px;height:13px;transform:translateX(-50%);border-radius:7px;background:linear-gradient(180deg,rgba(255,255,255,.5),transparent),var(--l);box-shadow:0 2px 3px rgba(20,25,40,.4),inset 0 0 0 1px rgba(40,45,60,.16)}
-.lid b{font-size:44px;line-height:1;font-weight:700}
-.lid span{font-size:14px;line-height:1.25;font-weight:600;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;align-self:start}
-.slot.done .lid{transform:rotateX(105deg)}.slot.done .lid>*{visibility:hidden}
+.lid>span{height:92px;overflow:hidden;border-radius:7px;padding:3px 2px;display:grid;grid-template-rows:auto 1fr;justify-items:center;background:linear-gradient(180deg,rgba(255,255,255,.6),transparent 45%),var(--l);box-shadow:0 1px 2px rgba(20,25,40,.3)}
+.lid b{font-size:32px;line-height:1;font-weight:700}
+.lid small{font-size:14px;line-height:1.25;font-weight:600;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;align-self:start}
+.slot.done .lid{transform:rotateX(95deg)}.slot.done .lid>*{visibility:hidden}
 .ss{font-size:14px;line-height:1.3;font-weight:600;color:var(--mute);padding-top:6px}
 .slot.done .ss{color:var(--ok)}.slot.due .ss,.slot.miss .ss{color:var(--nowt)}
 .slot.due .led{opacity:1;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 28%,transparent),0 0 18px 5px var(--c);animation:led 1.3s ease-in-out infinite}
@@ -515,7 +519,7 @@ textarea{font:inherit;font-size:17px;min-height:72px;border:1.5px solid var(--ed
     <ol class="steps">
       <li data-en="Go to “My meds” → “Add medicine”. Enter the name, amount and the times you take it.">ไปที่ “ยาของฉัน” → “เพิ่มยา” ใส่ชื่อยา จำนวน และเวลาที่ต้องกิน</li>
       <li data-en="Tap “Sound alerts” at the top and keep this page open. At each dose time it beeps and shows a banner.">กด “เปิดเสียงเตือน” ด้านบน แล้วเปิดหน้านี้ค้างไว้ เมื่อถึงเวลาจะมีเสียงและแถบเตือน</li>
-      <li data-en="When a slot lights up, take that medicine and press the big green button. The lid opens to show the slot is empty.">ช่องไหนไฟติด ให้กินยาช่องนั้น แล้วกดปุ่มเขียวใหญ่ ฝาจะเปิดให้เห็นว่าช่องว่างแล้ว</li>
+      <li data-en="You can see the pills through each lid. When a slot lights up, take that medicine and press the big green button. The lid opens to show the slot is empty.">มองเห็นเม็ดยาผ่านฝาแต่ละช่อง ช่องไหนไฟติด ให้กินยาช่องนั้น แล้วกดปุ่มเขียวใหญ่ ฝาจะเปิดให้เห็นว่าช่องว่างแล้ว</li>
       <li data-en="To be reminded even with the app closed, tap “Add to phone calendar” in “My meds”.">อยากให้เตือนแม้ปิดแอป กด “เพิ่มลงปฏิทินมือถือ” ในหน้า “ยาของฉัน”</li>
       <li data-en="Caring for parents? Tap “Add person” at the top to give each person their own medicines, history and medals. Alerts show whose medicine it is.">ดูแลยาพ่อแม่: กด “เพิ่มคน” ด้านบน แต่ละคนมีรายการยา ประวัติ และเหรียญของตัวเอง ตอนเตือนจะบอกว่าเป็นยาของใคร</li>
       <li data-en="Install: on Android Chrome tap ⋮ → “Install app”. On iPhone Safari tap Share → “Add to Home Screen”. It then works without internet.">ติดตั้ง: Android (Chrome) กด ⋮ → “ติดตั้งแอป” ส่วน iPhone (Safari) กดปุ่มแชร์ → “เพิ่มไปยังหน้าจอโฮม” แล้วใช้ได้แม้ไม่มีเน็ต</li>
@@ -576,6 +580,19 @@ const ART=c=>({
 'ครั้ง':`<rect x="7" y="12" width="34" height="29" rx="7" fill="${c}" stroke="#1c2145" stroke-opacity=".16"/><path d="M18 12V9a3 3 0 013-3h6a3 3 0 013 3v3" fill="none" stroke="#4d5b84" stroke-width="3"/><circle cx="24" cy="26.5" r="9" fill="#fff" opacity=".94"/><path d="M24 22v9M19.5 26.5h9" stroke="#4d5b84" stroke-width="3" stroke-linecap="round"/>`});
 const drawing=(u,c)=>{const a=ART(c);return a[u]||a['ครั้ง']};
 const art=(u,c)=>`<svg class="pic art" style="--c:${esc(c)}" viewBox="0 0 48 48" aria-hidden="true">${drawing(u,esc(c))}</svg>`;
+// one dose lying in a slot, seen through the lid. Only what can be counted is drawn piece by piece; any other amount is written out
+const PILLG='<defs><linearGradient id="pgT" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".16"/></linearGradient><linearGradient id="pgC" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".25"/><stop offset=".25" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".34"/></linearGradient></defs>';
+const tablet=(c,half)=>{
+  const top=half?'M-15 0A15 10.5 0 0115 0z':'M-15 0a15 10.5 0 0130 0a15 10.5 0 01-30 0z',side=half?'M-15 0v6H15V0z':'M-15 0v6a15 10.5 0 0030 0V0z';
+  return `<ellipse cx="2" cy="${half?5:9}" rx="17" ry="${half?6:11}" opacity=".28"/><path d="${side}" fill="${c}"/><path d="${side}" opacity=".24"/><path d="${top}" fill="${c}"/><path d="${top}" fill="url(#pgT)" stroke="#1c2145" stroke-opacity=".25" stroke-width=".7"/>${half?'':'<path d="M-9.5 5.5L9.5-5.5" stroke="#1c2145" stroke-opacity=".38" stroke-width="1.6" stroke-linecap="round"/><path d="M-9 6.7L10-4.3" stroke="#fff" stroke-opacity=".6"/>'}`};
+const capsule=c=>`<ellipse cx="2" cy="8" rx="19" ry="7" opacity=".28"/><g transform="rotate(-24)"><rect x="-19" y="-7.5" width="38" height="15" rx="7.5" fill="#fdfdfb"/><path d="M1-7.5h-12.5a7.5 7.5 0 000 15H1z" fill="${c}"/><path d="M1-7.5v15" stroke="#1c2145" stroke-opacity=".3"/><rect x="-19" y="-7.5" width="38" height="15" rx="7.5" fill="url(#pgC)" stroke="#1c2145" stroke-opacity=".28" stroke-width=".7"/></g>`;
+const LIE=[[1.8,[39,30]],[1.25,[22,22],[57,38]],[1.1,[40,17],[22,42],[58,42]],[.86,[24,17],[57,19],[22,43],[56,45]],[.72,[17,18],[41,15],[64,19],[27,43],[54,44]],[.72,[17,18],[41,15],[64,19],[16,43],[40,41],[63,44]]];
+function inSlot(m){
+  const c=esc(m.color),cap=m.unit==='แคปซูล',a=String(m.amt||'1').trim(),f=a.match(/^(\d+)\/(\d+)$/),n=f?f[1]/f[2]:/^\d*\.?\d+$/.test(a)?+a:NaN;
+  const solid=cap||m.unit==='เม็ด',pcs=Math.ceil(n),ok=solid&&n>0&&pcs<=6&&(n%1===0||!cap&&n%1===.5),at=LIE[ok?pcs-1:0];
+  const one=i=>!solid?`<ellipse cx="1" cy="15" rx="15" ry="4" opacity=".25"/><g transform="translate(-17 -19) scale(.72)">${drawing(m.unit,c)}</g>`:cap?capsule(c):tablet(c,ok&&n%1&&i===pcs-1);
+  return `<svg class="pills" viewBox="0 0 80 62" aria-hidden="true">${PILLG}${at.slice(1).map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(${at[0]})">${one(i)}</g>`).join('')}</svg>${ok||!solid&&n===1?'':`<em>${esc(a)}</em>`}`;
+}
 const mark=(m,cls)=>m.photo&&PIC.test(m.photo)?`<img class="pic" src="${m.photo}" alt="${esc(m.name)}">`:art(m.unit,m.color);
 const MINUS='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
 const CHEV='<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg>',closedG=new Set();
@@ -673,7 +690,7 @@ function renderBox(ds){
   setText($('#lcd'),`<b>${esc(a)}</b><span>${b}</span>`);
   // lids animate, so slots are built once and then only updated
   const el=$('#slots');
-  if(el.children.length!==SLOTS.length)el.innerHTML=SLOTS.map(([c,l],i)=>`<button class="slot" data-slot="${i}" style="--c:${c};--l:${l}"><i class="led"></i><span class="well"><span class="in"></span><span class="lid"><b>${i+1}</b><span></span></span></span><span class="ss"></span></button>`).join('');
+  if(el.children.length!==SLOTS.length)el.innerHTML=SLOTS.map(([c,l],i)=>`<button class="slot" data-slot="${i}" style="--c:${c};--l:${l}"><i class="led"></i><span class="well"><span class="in"></span><span class="lid"><span><b>${i+1}</b><small></small></span></span></span><span class="ss"></span></button>`).join('');
   at.forEach((m,i)=>{
     const L=ds.filter(d=>d.m===m),lit=L.filter(d=>st(d)==='due'),past=L.filter(d=>st(d)!=='up').pop(),next=L.find(d=>st(d)==='up');
     const s=!m?'free':!L.length?'none':lit.length?'due':past?st(past):'up',e=el.children[i];
@@ -682,9 +699,10 @@ function renderBox(ds){
     e.className='slot '+s;e.disabled=s==='none';
     // a lit slot ticks only itself; any other slot leads to its row in the list, or to adding a medicine
     if(lit.length){e.dataset.act='takeAll';e.dataset.k=lit.map(d=>d.k).join('|')}else{delete e.dataset.act;delete e.dataset.k}
-    setText(e.querySelector('.lid span'),m?esc(m.name):PLUS);
+    setText(e.querySelector('.lid small'),m?esc(m.name):PLUS);
     setText(e.querySelector('.ss'),lab);
-    if(s==='done')setText(e.querySelector('.in'),CHK+esc(past.taken));
+    // the slot holds pills only while a dose is still to be taken today
+    setText(e.querySelector('.in'),s==='done'?CHK+esc(past.taken):m&&L.length?inSlot(m):'');
     e.setAttribute('aria-label',`${tr('ช่อง','Slot')} ${i+1} ${m?m.name:''} ${lab.replace('<br>',' ')}${lit.length?tr(' แตะเพื่อบันทึกว่ากินช่องนี้แล้ว',' tap to mark this slot as taken'):!m?tr(' แตะเพื่อเพิ่มยา',' tap to add a medicine'):''}`);
   });
   const lit=due.filter(d=>slotOf(d)>=0),ok=$('#okBtn');ok.disabled=!lit.length;ok.dataset.k=lit.map(d=>d.k).join('|');
