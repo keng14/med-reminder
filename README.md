@@ -10,6 +10,7 @@ Thai/English medication reminder PWA for mobile. Works offline, installs to the 
 
 ## Notes
 - Data stays on the device (localStorage). Nothing is sent to a server unless you pair the optional LINE bot or smart pill box.
+- The Today box is a 3D model (`box3d.js`, drawn with the bundled `three.module.min.js`, r170). Swipe it sideways to look around. The page's real buttons lie invisibly over it, so taps and screen readers don't depend on it; without WebGL, with large text on, or if it fails to load, the plain CSS box is used.
 - Several people (profiles) on one phone: each has their own medicines, history, medals and report; alerts cover everyone and say whose medicine it is.
 - Alerts (sound, vibration, notification) work while the app is open, and repeat after 15 and 30 minutes if a dose is not ticked. For reminders when it is closed, use **Add to phone calendar (.ics)**.
 - Schedules: every day, every other day, chosen weekdays, and an optional last day for short courses. As-needed medicines log each dose and warn when taken too soon or too often.

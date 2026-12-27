@@ -16,35 +16,50 @@
 <style>
 /* VOICE: calm, kind, plain — a helper you glance at with a glass of water in hand
    IDEA: the family's real 4-slot pill box on screen — lights, lids, LCD and one green button behave as on the box
-   LOOK: white rounded plastic with a grey base edge, pastel lids, dark LCD bezel; green = act, blue = where you are, red = now
+   LOOK: the box is a lit 3D object; everything around it is quiet: soft daylight background, white cards that float, one green for action.
+   green = act, blue = where you are, red = now
    READABILITY: many users are elderly. Pastels are for surfaces only; text stays dark (4.5:1 or better) and taps are 44px or larger */
 :root{color-scheme:light dark;
---bg:light-dark(#eceef1,#10141f);--card:light-dark(#fff,#1b2130);--ink:light-dark(#1c2145,#eef0f8);--mute:light-dark(#565d78,#aab1c6);
+--bg:light-dark(#f2f5f8,#0e121c);--card:light-dark(#fff,#1a202f);--ink:light-dark(#1c2145,#eef0f8);--mute:light-dark(#565d78,#aab1c6);
 --line:light-dark(#dfe4ee,#313950);--edge:light-dark(#8a93ab,#6d7791);--soft:light-dark(#eef2f8,#262d40);
---deep:#1b7a43;--act:linear-gradient(180deg,#22874c,#17683a);--teal:light-dark(#17713d,#7fdcaa);--blue:light-dark(#2257d6,#a3bfff);
+--deep:#1b7a43;--act:linear-gradient(160deg,#25905a,#14693f);--glow:0 10px 20px -10px light-dark(rgba(20,105,63,.75),rgba(0,0,0,.9));--teal:light-dark(#17713d,#7fdcaa);--blue:light-dark(#2257d6,#a3bfff);
 --now:#d2364b;--nowt:light-dark(#b5243c,#ff9aa6);--ok:light-dark(#12715a,#5fd3ae);--pill:#ffb020;
---base:light-dark(#c6cad1,#0a0d15);--sh:inset 0 1px 0 light-dark(#fff,#343c50),0 4px 0 var(--base),0 16px 22px -14px light-dark(rgba(30,38,60,.4),rgba(0,0,0,.8));
+--sh:0 0 0 1px light-dark(rgba(60,80,130,.06),rgba(255,255,255,.06)),0 2px 4px -1px light-dark(rgba(40,55,95,.06),rgba(0,0,0,.3)),0 18px 32px -18px light-dark(rgba(40,55,95,.28),rgba(0,0,0,.8));
 --lcd:#6cbcff;--lcdi:#0b2036;--bez:#3b3e45}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,light-dark(#f8f9fa,#1a2030),transparent 55%)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(90vmax 60vmax at -10% -12%,light-dark(#d5f0e2,#12352c),transparent 62%),radial-gradient(80vmax 60vmax at 112% 4%,light-dark(#dbe5ff,#1b2752),transparent 62%),radial-gradient(70vmax 50vmax at 60% 112%,light-dark(#fdebdc,#2a1f2c),transparent 65%)}
 .wrap{max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-header.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:18px 0 14px}
-h1{font-size:30px;line-height:1.15;margin:0;font-weight:700}
-.date{color:var(--mute);font-size:15px;flex:1 1 170px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;padding:16px 0 12px}
+h1{font-size:27px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
+.ttl h1{white-space:nowrap}:lang(en) .ttl h1{font-size:23px}
+.date{color:var(--mute);font-size:14px;line-height:1.35}
 button{transition:transform .15s,background-color .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent;font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:44px;padding:0 16px;background:var(--soft);color:var(--ink)}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px}
 button:active{transform:scale(.96)}
 button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.pri{background:var(--act);color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #0f4c2a}
+.pri{background:var(--act);color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),var(--glow)}
 .hot{background:var(--now);color:#fff;font-weight:600}
 .ghost{background:var(--card);border:1.5px solid var(--line)}
+.hbtn .ghost{border-color:transparent;box-shadow:var(--sh)}.hbtn .sq{width:44px;min-height:44px;border-radius:50%}
+.bar2{display:flex;align-items:center;gap:8px;margin-bottom:14px}.bar2 .pbar{flex:1;padding:2px;margin:-2px;mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent)}#soundBtn{flex:none;border-radius:999px;padding:0 14px;font-weight:600;font-size:15px}
 /* the pill box */
-.next{display:grid;gap:16px;margin-bottom:22px;perspective:1000px;perspective-origin:50% 40%}
+.next{display:grid;gap:12px;margin-bottom:22px;perspective:1000px;perspective-origin:50% 40%}
 /* the body leans back like the real box; the stacked shadows are its side walls. The dose list below stays flat so it is easy to read */
 .dev{--w:light-dark(#a3a8b1,#414a62);--w2:light-dark(#8d929c,#333b50);display:grid;gap:12px;padding:12px 14px 18px;border-radius:34px;transform:rotateX(20deg) rotateY(-7deg) rotateZ(1.5deg);transform-origin:50% 100%;margin:-54px -4px 14px -10px;background:linear-gradient(175deg,light-dark(#fff,#2b3243),light-dark(#f1f2f4,#1f2635));border:1.5px solid light-dark(#fff,#3a4257);box-shadow:inset 0 2px 0 light-dark(#fff,#46506a),inset 0 -5px 8px -4px rgba(60,70,95,.2),1px 4px 0 light-dark(#dfe1e5,#2a3142),2px 8px 0 var(--w),3px 12px 0 var(--w),4px 16px 0 var(--w),5px 20px 0 var(--w2),12px 44px 34px -10px rgba(30,38,60,.5)}
+/* the 3D box: the page's own buttons lie invisible over the model, box3d.js moves them with it */
+.dev.gl{display:block;position:relative;aspect-ratio:39/42;padding:0;border:0;background:none;box-shadow:none;transform:none;margin:-6px -16px 0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.dev canvas{display:none}.dev.gl canvas{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}.dev.gl.on canvas{opacity:1}
+.dev.gl:not(.on)>:not(canvas){visibility:hidden}
+.gl .bhead{position:absolute;inset:4px 18px auto;z-index:1}.gl #bxName{visibility:hidden}.gl .count{background:var(--card);box-shadow:var(--sh)}
+.gl :is(.slots,.panelrow){display:contents}
+.gl .slot{position:absolute;display:block;border-radius:16px}.gl .slot>:not(.ss){display:none}
+.gl .ss{position:absolute;top:100%;left:-2px;right:-2px;transform:translateX(var(--dx,0px));padding-top:3px;line-height:1.2}
+.gl .lcd{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+.gl .ok{position:absolute;display:block;border-radius:50%}.gl .ok i{display:none}.gl .ok span{position:absolute;top:100%;left:50%;transform:translateX(calc(-50% + var(--dx,0px)))}
+.gl .slot:active,.gl .ok:active{transform:none}
 html.big .dev{transform:rotateX(8deg) rotateY(-4deg);margin-top:-52px}
 .bhead{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px;font-size:14px;font-weight:600;color:var(--mute)}
 .count{flex:none;background:var(--soft);color:var(--ink);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;white-space:nowrap}
@@ -81,7 +96,7 @@ html.big .dev{transform:rotateX(8deg) rotateY(-4deg);margin-top:-52px}
 .ok:active{transform:none}.ok:active i{transform:translateY(5px);box-shadow:0 0 0 1.5px #b3b8c1,0 1px 0 1px #a9aeb8,inset 0 3px 8px rgba(0,40,15,.5)}
 .ok:disabled{cursor:default;color:var(--mute)}.ok:disabled i{filter:saturate(.35);opacity:.65}
 .ok:not(:disabled) i{outline:4px solid color-mix(in srgb,#2fd45a 40%,transparent);outline-offset:2px}
-.nowl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.nowl:empty{display:none}
+.nowl{list-style:none;margin:0;padding:14px 16px;display:grid;gap:12px;background:var(--card);border-radius:24px;box-shadow:var(--sh)}.nowl:empty{display:none}
 .nowl li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center;font-size:17px;font-weight:700;overflow-wrap:anywhere}
 .nowl small{display:block;font-size:15px;font-weight:500;color:var(--mute)}
 .sn{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:8px;background:var(--l);color:#2b2f38;font-size:17px;font-weight:700;line-height:1;box-shadow:inset 0 0 0 1.5px var(--c)}
@@ -89,26 +104,24 @@ html.big .dev{transform:rotateX(8deg) rotateY(-4deg);margin-top:-52px}
 .day li.hit{outline:3px solid var(--blue);outline-offset:2px}
 .next .acts{display:flex;gap:10px;flex-wrap:wrap}
 .next .acts:empty{display:none}
-.next .acts button{background:var(--card);border:1.5px solid var(--line);font-weight:600;min-height:52px;font-size:17px;flex:1 0 auto}
-.next .acts button.soft{background:var(--soft)}.next .acts button[data-act=add]{background:var(--act);border:0;color:#fff;flex-grow:2}
+.next .acts button{background:var(--card);border-radius:20px;box-shadow:var(--sh);font-weight:600;min-height:52px;font-size:17px;flex:1 0 auto}
+.next .acts button.soft{background:var(--soft)}.next .acts button[data-act=add]{background:var(--act);color:#fff;flex-grow:2}
 /* tabs */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:560px;margin:0 auto;align-items:end;padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -10px 30px -16px light-dark(rgba(40,60,110,.4),#000)}
-nav.tabs a{display:grid;justify-items:center;align-content:center;gap:2px;padding:6px 2px;border-radius:16px;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;min-height:56px;white-space:nowrap;transition:background-color .2s,color .2s}
+nav.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom)*.6);z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:520px;margin:0 auto;align-items:center;padding:6px;background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-radius:30px;box-shadow:0 0 0 1px light-dark(rgba(60,80,130,.08),rgba(255,255,255,.08)),0 16px 36px -12px light-dark(rgba(30,45,90,.38),#000)}
+nav.tabs a{display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 2px;border-radius:24px;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;min-height:56px;white-space:nowrap;transition:background-color .2s,color .2s}
 nav.tabs a .ic{width:26px;height:26px}
 nav.tabs a[aria-current=page]{color:var(--blue);background:color-mix(in srgb,var(--blue) 11%,transparent)}
-.fab{display:grid;justify-items:center;gap:2px;padding:0 0 6px;background:none;color:var(--teal);font-size:14px;font-weight:600;white-space:nowrap}
-.fab i{width:58px;height:58px;margin-top:-30px;border-radius:50%;display:grid;place-items:center;background:var(--act);color:#fff;border:5px solid var(--card);box-sizing:content-box;box-shadow:0 12px 18px -12px #0f4c2a}
-.fab .ic{width:28px;height:28px}
-/* 7-day strip */
-.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:0 0 14px}
-.strip button{display:grid;gap:0;justify-items:center;align-content:center;padding:8px 0 7px;min-height:80px;border-radius:24px;background:var(--card);box-shadow:var(--sh);font-size:14px;font-weight:600;color:var(--mute);line-height:1.3}
-.strip button[aria-pressed=true]{font-size:13px}
-.strip b{font-size:21px;color:var(--ink);line-height:1.2}
-.strip button.now b{color:var(--nowt)}
-.strip button[aria-pressed=true]{background:var(--lcd);box-shadow:inset 0 0 0 3px var(--bez),0 4px 0 var(--base)}
-.strip button[aria-pressed=true],.strip button[aria-pressed=true] b{color:var(--lcdi)}
-.strip s{display:grid;place-items:center;height:18px;text-decoration:none;font-size:13px;font-variant-numeric:tabular-nums}
-.strip s .ic{width:17px;height:17px;stroke-width:3.4;color:var(--ok)}.strip button[aria-pressed=true] s .ic{color:var(--lcdi)}
+.fab{display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 0;min-height:56px;background:none;color:var(--teal);font-size:14px;font-weight:600;white-space:nowrap}
+.fab i{width:46px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--act);color:#fff;box-shadow:var(--glow)}
+.fab .ic{width:24px;height:24px}
+/* 7-day strip: the ring fills as the day's doses are ticked */
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:0 0 10px;padding:8px 6px;border-radius:26px;background:var(--card);box-shadow:var(--sh)}
+.strip button{display:grid;gap:5px;justify-items:center;align-content:center;padding:4px 0;min-height:70px;border-radius:20px;background:none;font-size:14px;font-weight:600;color:var(--mute);line-height:1.2}
+.strip b{position:relative;display:grid;place-items:center;width:40px;height:40px;max-width:100%;border-radius:50%;font-size:18px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.strip b.r::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--ring,#22a565) calc(var(--p)*1turn),light-dark(#e3e8f0,#323b50) 0);mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}
+.strip button.now{color:var(--blue);font-size:13px;font-weight:700}
+.strip button[aria-pressed=true]{background:light-dark(#e6edff,#26345c);color:light-dark(#1d49b5,#c3d3ff)}
+.strip button[aria-pressed=true] b{color:inherit}
 .peek :is(#next,#vcBtn,#apptSoon,#refill,#prn,.fam){display:none}
 .off-today :is(#next,#strip){display:none}
 .peekh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.peekh h2{margin:6px 0}
@@ -142,7 +155,8 @@ details>summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .day .meta{color:var(--mute);font-size:15px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;margin-top:2px}
 .st{font-size:13px;font-weight:600;white-space:nowrap}
 .tick{width:56px;height:56px;border-radius:50%;padding:0;border:2.5px solid var(--edge);background:var(--card);color:var(--edge)}.tick .ic{width:28px;height:28px}
-.tick[aria-pressed=true]{background:var(--act);border-color:transparent;background-origin:border-box;color:#fff}
+.tick[aria-pressed=true]{background:var(--act);border-color:transparent;background-origin:border-box;color:#fff;box-shadow:var(--glow)}
+section:not([hidden]){animation:rise .35s cubic-bezier(.2,.8,.3,1)}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
 li.due .t{color:var(--nowt)}li.due .tick{border-color:var(--now);box-shadow:0 0 0 4px color-mix(in srgb,var(--now) 18%,transparent)}
 li.due{box-shadow:0 0 0 2px light-dark(#f08a98,#b04a5c),var(--sh);background:light-dark(#fff3f3,#33202c)}
 li.miss .t{color:var(--mute)}
@@ -191,19 +205,23 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
 legend{font-weight:600;font-size:15px;margin-bottom:4px}
 /* history */
 .hist{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
-.hist .bar{height:96px;background:var(--soft);border-radius:14px;display:flex;align-items:end;overflow:hidden}
-.hist .bar i{display:block;width:100%;border-radius:14px;background:linear-gradient(180deg,#3fae6d,#1b7a43)}
+.hist .bar{height:112px;background:var(--soft);border-radius:999px;display:flex;align-items:end;overflow:hidden}
+.hist .bar i{display:block;width:100%;border-radius:999px;background:linear-gradient(180deg,#3fae6d,#1b7a43)}
 .hist small{display:block;font-size:13px;color:var(--mute)}
 /* alarm + toast */
-.alarm{position:fixed;inset:auto 12px calc(104px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;background:linear-gradient(160deg,#c9374f,#9c1d35);color:#fff;border-radius:26px;padding:18px;z-index:9;box-shadow:0 18px 40px -10px rgba(0,0,0,.5);animation:pulse 1.4s ease-in-out infinite}
+.alarm{position:fixed;inset:auto 12px calc(104px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;background:linear-gradient(160deg,#c9374f,#9c1d35);color:#fff;border-radius:28px;padding:18px;z-index:9;box-shadow:0 18px 40px -12px rgba(130,20,45,.7);animation:pulse 1.4s ease-in-out infinite}
 .alarm b{font-size:20px;display:block}
 .alarm .row{margin-top:10px}.alarm button{background:#fff;color:#1c2145;font-weight:700;min-height:52px;flex:1 0 auto}.alarm button.soft{background:rgba(255,255,255,.22);color:#fff}
 /* on Today the lit box already says what to take, so the alert shrinks and leaves it in view */
 .wrap:not(.off-today,.peek)~.alarm.own{padding:10px 12px;border-radius:22px}.wrap:not(.off-today,.peek)~.alarm.own>b{font-size:17px;text-align:center}.wrap:not(.off-today,.peek)~.alarm.own>div:not(.row){display:none}.wrap:not(.off-today,.peek)~.alarm.own .row{margin-top:6px}.wrap:not(.off-today,.peek)~.alarm.own button{min-height:46px;padding:0 10px}
+/* tall screens show the box's green button above the alert, so the alert drops its own */
+@media(min-height:720px){.wrap:not(.off-today,.peek)~.alarm.own.inbox:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 18px;border-radius:999px}.wrap:not(.off-today,.peek)~.alarm.own.inbox .row{margin:0;flex:none}.wrap:not(.off-today,.peek)~.alarm.own.inbox [data-act]{display:none}.wrap:not(.off-today,.peek)~.alarm.own.inbox button{border-radius:999px;padding:0 14px;flex:none;font-size:15px}.wrap:not(.off-today,.peek)~.alarm.own.inbox>b{text-align:left;line-height:1.25}}
 @keyframes pulse{50%{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.alarm{animation:none}}
 .toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:14px;display:flex;gap:10px;align-items:center;z-index:8;width:max-content;max-width:calc(100vw - 24px)}.toast button{flex:none}
 .toast button{background:transparent;color:light-dark(#ffcf6b,#8a4300);font-weight:700}
+/* Undo must stay reachable while the alert is up */
+body:has(.alarm:not([hidden])) .toast{z-index:10}body:has(.wrap:not(.off-today,.peek)~.alarm.own.inbox:not([hidden])) .toast{bottom:calc(178px + env(safe-area-inset-bottom))}
 @media(max-width:374px){.ok i{width:74px;height:74px}.lcd>div{font-size:16px;padding:8px}.lcd b{font-size:20px}}
 .count:empty{display:none}.toast[hidden],.alarm[hidden]{display:none}
 [hidden]{display:none!important}
@@ -237,20 +255,20 @@ legend{font-weight:600;font-size:15px;margin-bottom:4px}
 #printImg{display:none}
 @media print{body>*:not(#printImg){display:none!important}#printImg{display:block!important;width:100%}}
 html.big body{zoom:1.22}
-html.big header.top{flex-direction:column;align-items:stretch;gap:8px}html.big .hbtn{justify-content:start}html.big .date{flex-basis:auto}html.big .strip button:is(:first-child,:last-child){display:none}html.big nav.tabs a,html.big .fab{font-size:12.5px;padding-left:0;padding-right:0}html.big .slots{grid-template-columns:repeat(2,minmax(0,1fr))}html.big .panelrow{grid-template-columns:minmax(0,1fr);justify-items:center}html.big .lcd{width:100%}html.big .med{grid-template-columns:auto minmax(0,1fr)}html.big .med>.ghost{grid-column:1/-1;order:1}html.big .day .pic{width:44px;height:44px;border-radius:14px}html.big .mb{white-space:normal}html.big details>summary{flex-wrap:wrap}html.big details>summary h2{flex:1 1 120px}html.big .units{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.big header.top{flex-direction:column;align-items:stretch;gap:8px}html.big .bar2{flex-wrap:wrap}html.big .bar2 .pbar{flex:1 1 100%}html.big .hbtn{justify-content:start}html.big .strip button:is(:first-child,:last-child){display:none}html.big nav.tabs a,html.big .fab{font-size:12.5px;padding-left:0;padding-right:0}html.big .slots{grid-template-columns:repeat(2,minmax(0,1fr))}html.big .panelrow{grid-template-columns:minmax(0,1fr);justify-items:center}html.big .lcd{width:100%}html.big .med{grid-template-columns:auto minmax(0,1fr)}html.big .med>.ghost{grid-column:1/-1;order:1}html.big .day .pic{width:44px;height:44px;border-radius:14px}html.big .mb{white-space:normal}html.big details>summary{flex-wrap:wrap}html.big details>summary h2{flex:1 1 120px}html.big .units{grid-template-columns:repeat(3,minmax(0,1fr))}
 .pbar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
 .pbar::-webkit-scrollbar{display:none}
 .pbar button{flex:none;border-radius:999px;min-height:44px;padding:0 14px 0 8px;background:var(--card);border:1.5px solid var(--line);font-weight:600;position:relative}
 .pbar button .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700;background:var(--c)}
 .pbar button[aria-pressed=true]{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,var(--card))}
 .pbar button .due{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:var(--now);border:2px solid var(--card)}
-.pbar .padd{padding:0 14px;color:var(--mute)}
+.pbar .padd{padding:0;width:44px;color:var(--mute)}
 .pbar .pedit{padding:0;width:44px;color:var(--mute)}
 .who{display:inline-block;background:rgba(255,255,255,.25);border-radius:999px;padding:0 10px;margin-right:6px;font-weight:700}
 .err{color:var(--nowt);font-size:14px;font-weight:600}
 :root{--c1:light-dark(#2257d6,#7f9cf8);--c2:light-dark(#c9590a,#d9732a)}
 .sos{background:#c9302c;color:#fff;border:0}
-.alert{background:linear-gradient(140deg,light-dark(#fff0e4,#3b2a20),var(--card) 70%);box-shadow:var(--sh);border-radius:24px;padding:16px;margin:14px 0 4px}
+.alert{background:linear-gradient(140deg,light-dark(#ffefe0,#3b2a20),var(--card) 70%);box-shadow:var(--sh);border-radius:24px;padding:16px;margin:14px 0 4px}
 .alert h3{margin:0 0 6px;font-size:17px;display:flex;gap:8px;align-items:center}
 .alert ul{margin:0 0 10px;padding-left:1.2em}
 .alert .line{margin:8px 0 0}
@@ -308,24 +326,23 @@ textarea{font:inherit;font-size:17px;min-height:72px;border:1.5px solid var(--ed
 #mConf button{min-height:60px;font-size:18px;flex:1 0 130px}
 .vcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vcs button{min-height:56px;padding:6px 10px;line-height:1.3}
 @media(prefers-reduced-motion:reduce){.mic[aria-pressed=true]{animation:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}section:not([hidden]){animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <h1 data-en="Pill reminder">เตือนกินยา</h1>
+    <div class="ttl"><h1 data-en="Pill reminder">เตือนกินยา</h1><div class="date" id="today"></div></div>
     <div class="hbtn">
       <button class="ghost sq" id="langBtn" aria-label="Switch to English">EN</button>
       <button class="ghost sq" id="bigBtn" aria-pressed="false" aria-label="ตัวอักษรใหญ่" data-en-aria="Large text"><span aria-hidden="true" style="font-size:13px">A</span><span aria-hidden="true" style="font-size:20px;font-weight:700">A</span></button>
       <button class="sos sq" id="sosBtn" aria-label="ข้อมูลฉุกเฉิน" data-en-aria="Emergency info"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg></button>
       <button class="ghost sq" id="helpBtn" aria-label="วิธีใช้" data-en-aria="How to use"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.2M12 17h.01"/></svg></button>
     </div>
-    <div class="date" id="today"></div>
-    <button class="ghost" id="soundBtn" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20.5a2 2 0 004 0"/></svg><span>เปิดเสียงเตือน</span></button>
   </header>
 
-  <div class="pbar" id="pbar" aria-label="โปรไฟล์" data-en-aria="Profiles"></div>
+  <div class="bar2"><div class="pbar" id="pbar" role="group" aria-label="โปรไฟล์" data-en-aria="Profiles"></div>
+    <button class="ghost" id="soundBtn" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20.5a2 2 0 004 0"/></svg><span>เปิดเสียงเตือน</span></button></div>
   <div class="strip" id="strip" role="group" aria-label="เลือกวัน" data-en-aria="Choose a day"></div>
   <div class="next" id="next">
     <div class="dev"><div class="bhead"><span id="bxName"></span><span class="count" id="count"></span></div>
@@ -590,11 +607,16 @@ const tablet=(c,half)=>{
   return `<ellipse cx="2" cy="${half?5:9}" rx="17" ry="${half?6:11}" opacity=".28"/><path d="${side}" fill="${c}"/><path d="${side}" opacity=".24"/><path d="${top}" fill="${c}"/><path d="${top}" fill="url(#pgT)" stroke="#1c2145" stroke-opacity=".25" stroke-width=".7"/>${half?'':'<path d="M-9.5 5.5L9.5-5.5" stroke="#1c2145" stroke-opacity=".38" stroke-width="1.6" stroke-linecap="round"/><path d="M-9 6.7L10-4.3" stroke="#fff" stroke-opacity=".6"/>'}`};
 const capsule=c=>`<ellipse cx="2" cy="8" rx="19" ry="7" opacity=".28"/><g transform="rotate(-24)"><rect x="-19" y="-7.5" width="38" height="15" rx="7.5" fill="#fdfdfb"/><path d="M1-7.5h-12.5a7.5 7.5 0 000 15H1z" fill="${c}"/><path d="M1-7.5v15" stroke="#1c2145" stroke-opacity=".3"/><rect x="-19" y="-7.5" width="38" height="15" rx="7.5" fill="url(#pgC)" stroke="#1c2145" stroke-opacity=".28" stroke-width=".7"/></g>`;
 const LIE=[[1.8,[39,30]],[1.25,[22,22],[57,38]],[1.1,[40,17],[22,42],[58,42]],[.86,[24,17],[57,19],[22,43],[56,45]],[.72,[17,18],[41,15],[64,19],[27,43],[54,44]],[.72,[17,18],[41,15],[64,19],[16,43],[40,41],[63,44]]];
-function inSlot(m){
-  const c=esc(m.color),cap=m.unit==='แคปซูล',a=String(m.amt||'1').trim(),f=a.match(/^(\d+)\/(\d+)$/),n=f?f[1]/f[2]:/^\d*\.?\d+$/.test(a)?+a:NaN;
+// both boxes (CSS and 3D) ask this what lies in a slot
+function pieces(m){
+  const cap=m.unit==='แคปซูล',a=String(m.amt||'1').trim(),f=a.match(/^(\d+)\/(\d+)$/),n=f?f[1]/f[2]:/^\d*\.?\d+$/.test(a)?+a:NaN;
   const solid=cap||m.unit==='เม็ด',pcs=Math.ceil(n),ok=solid&&n>0&&pcs<=6&&(n%1===0||!cap&&n%1===.5),at=LIE[ok?pcs-1:0];
-  const one=i=>!solid?`<ellipse cx="1" cy="15" rx="15" ry="4" opacity=".25"/><g transform="translate(-17 -19) scale(.72)">${drawing(m.unit,c)}</g>`:cap?capsule(c):tablet(c,ok&&n%1&&i===pcs-1);
-  return `<svg class="pills" viewBox="0 0 80 62" aria-hidden="true">${PILLG}${at.slice(1).map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(${at[0]})">${one(i)}</g>`).join('')}</svg>${ok||!solid&&n===1?'':`<em>${esc(a)}</em>`}`;
+  return{color:m.color,kind:cap?'capsule':solid?'tablet':/ชา|มล|หยด/.test(m.unit)?'bottle':'sachet',half:ok&&n%1!==0,at,note:ok||!solid&&n===1?'':a};
+}
+function inSlot(m){
+  const c=esc(m.color),{kind,half,at,note}=pieces(m),cap=kind==='capsule',solid=cap||kind==='tablet';
+  const one=i=>!solid?`<ellipse cx="1" cy="15" rx="15" ry="4" opacity=".25"/><g transform="translate(-17 -19) scale(.72)">${drawing(m.unit,c)}</g>`:cap?capsule(c):tablet(c,half&&i===at.length-2);
+  return `<svg class="pills" viewBox="0 0 80 62" aria-hidden="true">${PILLG}${at.slice(1).map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(${at[0]})">${one(i)}</g>`).join('')}</svg>${note?`<em>${esc(note)}</em>`:''}`;
 }
 const mark=(m,cls)=>m.photo&&PIC.test(m.photo)?`<img class="pic" src="${m.photo}" alt="${esc(m.name)}">`:art(m.unit,m.color);
 const MINUS='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
@@ -673,6 +695,20 @@ function slotMeds(){
 const sn=i=>i<0?'':`<span class="sn" style="--c:${SLOTS[i][0]};--l:${SLOTS[i][1]}" aria-label="${tr('ช่อง','Slot')} ${i+1}">${i+1}</span>`;
 const PARTS=()=>[['am',0,tr('เช้า','Morning')],['noon',660,tr('กลางวัน','Midday')],['pm',900,tr('เย็น','Evening')],['night',1140,tr('ก่อนนอน','Night')]];
 const setText=(el,h)=>{if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}};
+let box3=null,boxView=null,fontV=0;
+// the 3D model is a progressive extra: without WebGL, with large text, or if it fails to load, the CSS box stays
+async function start3d(){
+  const dev=$('.dev'),off=()=>{box3=null;dead3=true;dev.classList.remove('gl','on');dev.querySelector('canvas')?.remove()};
+  if(dead3||!window.WebGL2RenderingContext||document.documentElement.classList.contains('big'))return;
+  dev.classList.add('gl');if(box3||start3d.busy)return;start3d.busy=true;
+  try{
+    const {pillBox}=await import('./box3d.js');
+    box3=pillBox({host:dev,slots:[...$('#slots').children],colors:SLOTS,ok:$('#okBtn')});box3.lost(off);box3.update(boxView);
+    // printed names wait for the web font, then are drawn again
+    Promise.all([400,600,700].map(w=>document.fonts.load(w+' 20px Anuphan','กaA1'))).then(()=>{fontV++;render()}).catch(()=>{});
+  }catch(e){console.warn('3D box off',e);off()}
+}
+let dead3=false;
 function renderBox(ds){
   const al=$('#alarm [data-act=takeAll]');$('#alarm').classList.toggle('own',!!al&&al.dataset.k.split('|').every(k=>k.startsWith(prof().id+'~')));
   const at=slotMeds(),slotOf=d=>at.indexOf(d.m),st=d=>status(d,true);
@@ -694,7 +730,7 @@ function renderBox(ds){
   // lids animate, so slots are built once and then only updated
   const el=$('#slots');
   if(el.children.length!==SLOTS.length)el.innerHTML=SLOTS.map(([c,l],i)=>`<button class="slot" data-slot="${i}" style="--c:${c};--l:${l}"><i class="led"></i><span class="well"><span class="in"></span><span class="lid"><span><b>${i+1}</b><small></small></span></span></span><span class="ss"></span></button>`).join('');
-  at.forEach((m,i)=>{
+  const view=at.map((m,i)=>{
     const L=ds.filter(d=>d.m===m),lit=L.filter(d=>st(d)==='due'),past=L.filter(d=>st(d)!=='up').pop(),next=L.find(d=>st(d)==='up');
     const s=!m?'free':!L.length?'none':lit.length?'due':past?st(past):'up',e=el.children[i];
     const nxt=next?`<br>${tr('ต่อไป','next')} ${esc(next.t)}`:'';
@@ -707,8 +743,11 @@ function renderBox(ds){
     // the slot holds pills only while a dose is still to be taken today
     setText(e.querySelector('.in'),s==='done'?CHK+esc(past.taken):m&&L.length?inSlot(m):'');
     e.setAttribute('aria-label',`${tr('ช่อง','Slot')} ${i+1} ${m?m.name:''} ${lab.replace('<br>',' ')}${lit.length?tr(' แตะเพื่อบันทึกว่ากินช่องนี้แล้ว',' tap to mark this slot as taken'):!m?tr(' แตะเพื่อเพิ่มยา',' tap to add a medicine'):''}`);
+    return{s,name:m?m.name:'',time:s==='done'?past.taken:'',pills:s!=='done'&&m&&L.length?pieces(m):null};
   });
   const lit=due.filter(d=>slotOf(d)>=0),ok=$('#okBtn');ok.disabled=!lit.length;ok.dataset.k=lit.map(d=>d.k).join('|');
+  $('#alarm').classList.toggle('inbox',lit.length>0&&lit.length===due.length);
+  boxView={slots:view,lcd:[a,...b.split('<br>')],ok:!!lit.length,v:fontV};if(box3)box3.update(boxView);
   setText($('#nowl'),[...now].sort((x,y)=>(slotOf(x)+99)%99-(slotOf(y)+99)%99).map(d=>{const i=slotOf(d);return `<li>${i<0?'<span class="sn x">•</span>':sn(i)}<div>${esc(d.m.name)}<small>${doseText(d.m)}${i<0?' · '+tr('นอกกล่อง ติ๊กด้านล่าง','outside the box, tick below'):''}</small></div></li>`}).join(''));
   $('#bxName').textContent=tr(`กล่องยา ${SLOTS.length} ช่อง`,`Pill box · ${SLOTS.length} slots`);
   if(pick)sayNext=sayText(now,pick.t,!!due.length);
@@ -772,16 +811,16 @@ function celebrate(P=S){
 function renderBar(key){
   $('#pbar').innerHTML=ALL.profiles.map(p=>{const due=p!==prof()&&dosesFor(key,p.data).some(d=>status(d,true)==='due');
     return `<button data-prof="${esc(p.id)}" aria-pressed="${p===prof()}" style="--c:${esc(p.color)}"><span class="av" aria-hidden="true">${esc([...pname(p)].find(c=>!/[\u0e40-\u0e44\s]/.test(c))||'?')}</span>${esc(pname(p))}${due?`<span class="due" title="${tr('มียาที่ถึงเวลา','Dose due')}"></span>`:''}</button>`}).join('')
-    +`<button class="pedit" data-act="pedit" aria-label="${tr('แก้ไขโปรไฟล์นี้','Edit this profile')}">${PEN}</button><button class="padd" data-act="padd">${PLUS}${tr('เพิ่มคน','Add person')}</button>`;
+    +`<button class="pedit" data-act="pedit" aria-label="${tr('แก้ไขโปรไฟล์นี้','Edit this profile')}">${PEN}</button><button class="padd" data-act="padd" aria-label="${tr('เพิ่มคน','Add person')}">${ICO('M10 12a4 4 0 100-8 4 4 0 000 8zM3 20c.6-3.4 3.4-5 7-5 1.6 0 3 .3 4.2 1M18 14v6M15 17h6')}</button>`;
 }
 // seven days around today; other days are look-only so a stray tap can't change past records or stock
 let vDay=null;
 function renderStrip(key){
   if(vDay&&(vDay===key||vDay<addDays(key,-3)||vDay>addDays(key,3)))vDay=null;
   $('.wrap').classList.toggle('peek',!!vDay);
-  const h=[-3,-2,-1,0,1,2,3].map(n=>{const k=addDays(key,n),L=n>0?[]:dosesFor(k),t=L.filter(d=>d.taken).length,all=L.length&&t===L.length;
+  const h=[-3,-2,-1,0,1,2,3].map(n=>{const k=addDays(key,n),L=n>0?[]:dosesFor(k),t=L.filter(d=>d.taken).length;
     const say=new Date(k+'T12:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'})+(n?'':tr(' วันนี้',' today'))+(L.length?tr(` กินแล้ว ${t} จาก ${L.length}`,` taken ${t} of ${L.length}`):'');
-    return `<button data-day="${k}" class="${n?'':'now'}" aria-pressed="${k===(vDay||key)}" aria-label="${esc(say)}">${n?WD()[wdOf(k)]:tr('วันนี้','Today')}<b>${+k.slice(8)}</b><s>${all?CHK:L.length?t+'/'+L.length:''}</s></button>`}).join('');
+    return `<button data-day="${k}" class="${n?'':'now'}" aria-pressed="${k===(vDay||key)}" aria-label="${esc(say)}">${n?WD()[wdOf(k)]:tr('วันนี้','Today')}<b${L.length?` class="r" style="--p:${t/L.length}"`:''}>${+k.slice(8)}</b></button>`}).join('');
   const el=$('#strip');if(el.dataset.h!==h){const f=el.contains(document.activeElement)&&document.activeElement.dataset.day;el.innerHTML=h;el.dataset.h=h;if(f)el.querySelector(`[data-day="${f}"]`)?.focus()}
 }
 const PCOLS=['#4d7cff','#ff6a4d','#2fb67c','#b56cf0','#e0a800','#ff6fa8'];
@@ -811,7 +850,7 @@ $('#pDel').onclick=()=>{
 /* ---------- render ---------- */
 function render(){
   const now=new Date(),key=dkey(now);
-  $('#today').textContent=now.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('#today').textContent=now.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});
   const ds=dosesFor(key);
   const done=ds.filter(d=>d.taken).length;
 
@@ -1537,14 +1576,14 @@ $('#cardSave').onclick=()=>saveFile(cardName(),cardBlob).then(()=>toast(tr('บ�
 $('#cardShare').onclick=async()=>{try{await navigator.share({files:[new File([cardBlob],cardName(),{type:'image/png'})]})}catch(e){}};
 
 /* ---------- large text ---------- */
-function applyBig(on){document.documentElement.classList.toggle('big',on);$('#bigBtn').setAttribute('aria-pressed',on);$('#bigBtn').className=on?'pri sq':'ghost sq'}
+function applyBig(on){document.documentElement.classList.toggle('big',on);$('#bigBtn').setAttribute('aria-pressed',on);$('#bigBtn').className=on?'pri sq':'ghost sq';if(on)$('.dev').classList.remove('gl');else if(boxView)start3d()}
 try{applyBig(localStorage.getItem('medbig')==='1')}catch(e){}
 $('#bigBtn').onclick=()=>{const on=!document.documentElement.classList.contains('big');applyBig(on);try{localStorage.setItem('medbig',on?'1':'0')}catch(e){};dispatchEvent(new Event('resize'))};
 $('#langBtn').onclick=()=>{lang=lang==='en'?'th':'en';try{localStorage.setItem('medlang',lang)}catch(e){}applyLang();render()};
 $('#helpBtn').onclick=()=>$('#guide').showModal();
 $('#gOk').onclick=()=>{$('#guide').close();try{localStorage.setItem('medguide','1')}catch(e){}};
 console.assert(mins('08:30')===510&&dkey(new Date(2026,0,5))==='2026-01-05','helpers');
-applyLang();$('#repChk').checked=S.repeat!==false;$('#rpName').value=S.patient||prof().name||'';show();render();check();
+applyLang();$('#repChk').checked=S.repeat!==false;$('#rpName').value=S.patient||prof().name||'';show();render();check();start3d();
 try{if(!localStorage.getItem('medguide'))$('#guide').showModal()}catch(e){}
 setInterval(check,15000);
 /* ---------- LINE family bot: send today + next 2 days of doses (names, times, ticks) to the paired server ---------- */
